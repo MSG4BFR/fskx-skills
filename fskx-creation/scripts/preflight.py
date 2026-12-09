@@ -35,9 +35,11 @@ if str(_HERE) not in sys.path:
 
 import fskx_common as C  # noqa: E402
 
+# Our own copy first: the skill must work on its own (Claude Desktop installs every skill in a separate folder, a
+# sibling skill folder cannot be assumed). tests/test_skills.py keeps the copy identical to the other skill's.
 SCHEMA_CANDIDATES = [
-    _HERE.parent.parent / "scientific-paper-extraction" / "references" / "genericModelMetadataSchema_104_relaxed.json",
     _HERE.parent / "references" / "genericModelMetadataSchema_104_relaxed.json",
+    _HERE.parent.parent / "scientific-paper-extraction" / "references" / "genericModelMetadataSchema_104_relaxed.json",
 ]
 
 R_BASE_PACKAGES = {"stats", "utils", "graphics", "grDevices", "methods", "datasets", "tools",

@@ -43,7 +43,7 @@ Required objects (relaxed schema): `generalInformation` {`name`, `identifier`, `
 ### Step 2: Read the paper
 Read all of it, including tables, equations and figure captions. **PDF text extraction loses minus
 signs, Greek letters and exponents** - read equations and table values from the rendered page image
-(`python <fskx-creation>/scripts/pdf_tools.py render paper.pdf --pages 4`), not only from text.
+(`python <this-skill>/scripts/pdf_tools.py render paper.pdf --pages 4`), not only from text.
 
 ### Step 3: Extract, in this order
 1. **modelMath** - the model equation(s) *with the paper's equation numbers*; **all parameters**: id, classification, name, unit, dataType, description, value; quality measures (R², RMSE, validation statistics); fitting procedure.
@@ -95,6 +95,7 @@ and the validation result.
 - `references/example-metadata-full.json`, `example-metadata.json` - validated templates
 - `references/genericModelMetadataSchema_104_relaxed.json` - schema enforced by the platform; `..._104.json` upstream original
 - `scripts/validate_metadata.py` - validator (schema + FSKX rules)
+- `scripts/pdf_tools.py` - read the paper, render page images (needs `pip install pymupdf pypdf`)
 
 ## Tips
 

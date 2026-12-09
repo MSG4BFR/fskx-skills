@@ -591,3 +591,54 @@ def test_packages_json_helper(tmp_path):
     rc, txt = run("packages_json.py", "--local_dir", d)       # pinned to the installed versions
     pinned = {p["Package"]: p["Version"] for p in json.loads((d / "packages.json").read_text())["PackageList"]}
     assert pinned["numpy"].count(".") >= 2
+
+
+# ---------------------------------------------------------------------------
+# each skill works on its own (Claude Desktop installs every skill in a separate folder)
+# ---------------------------------------------------------------------------
+SHARED_COPIES = [
+    ("scientific-paper-extraction/references/genericModelMetadataSchema_104_relaxed.json",
+     "fskx-creation/references/genericModelMetadataSchema_104_relaxed.json"),
+    ("scientific-paper-extraction/scripts/validate_metadata.py", "fskx-creation/scripts/validate_metadata.py"),
+    ("fskx-creation/scripts/pdf_tools.py", "scientific-paper-extraction/scripts/pdf_tools.py"),
+]
+
+
+@pytest.mark.parametrize("a,b", SHARED_COPIES)
+def test_vendored_copies_are_identical(a, b):
+    assert (ROOT / a).read_bytes() == (ROOT / b).read_bytes(), f"{b} differs from {a}: copy the changed file to both"
+
+
+def test_skills_do_not_point_into_a_sibling_folder():
+    """No instruction or script may need the other skill's folder (`<spe>`, `<fskx-creation>`, `../`)."""
+    for skill in ("fskx-creation", "scientific-paper-extraction"):
+        for path in (ROOT / skill).rglob("*.md"):
+            text = path.read_text(encoding="utf-8")
+            assert "<spe>" not in text and "<fskx-creation>" not in text, path
+
+
+def test_fskx_creation_alone_validates_metadata_against_the_schema(tmp_path):
+    alone = tmp_path / "plugin_A" / "skills" / "fskx-creation"
+    shutil.copytree(ROOT / "fskx-creation", alone, ignore=shutil.ignore_patterns("__pycache__"))
+    work = tmp_path / "work"
+    shutil.copytree(ROOT / "examples" / "rubio-2018-hhp-chorizo-python", work,
+                    ignore=shutil.ignore_patterns("*.fskx", "__pycache__"))
+    r = subprocess.run([sys.executable, str(alone / "scripts" / "preflight.py"), "--local_dir", str(work)],
+                       capture_output=True, text=True)
+    out = r.stdout + r.stderr
+    assert r.returncode == 0, out
+    assert "NOT checked against the schema" not in out, out
+    # the bundled metadata validator runs from the same folder (default schema = the bundled copy)
+    r = subprocess.run([sys.executable, str(alone / "scripts" / "validate_metadata.py"), str(work / "metaData.json")],
+                       capture_output=True, text=True)
+    assert r.returncode == 0 and "VALID" in (r.stdout + r.stderr), r.stdout + r.stderr
+
+
+def test_extraction_skill_alone_runs_its_scripts(tmp_path):
+    alone = tmp_path / "plugin_B" / "skills" / "scientific-paper-extraction"
+    shutil.copytree(ROOT / "scientific-paper-extraction", alone, ignore=shutil.ignore_patterns("__pycache__"))
+    r = subprocess.run([sys.executable, str(alone / "scripts" / "pdf_tools.py"), "--help"], capture_output=True, text=True)
+    assert r.returncode == 0, r.stdout + r.stderr
+    r = subprocess.run([sys.executable, str(alone / "scripts" / "validate_metadata.py"),
+                        str(alone / "references" / "example-metadata-full.json")], capture_output=True, text=True)
+    assert r.returncode == 0 and "VALID" in (r.stdout + r.stderr), r.stdout + r.stderr

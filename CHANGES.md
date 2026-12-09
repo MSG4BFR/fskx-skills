@@ -1,5 +1,15 @@
 # Changes
 
+## 2026-12-10 - works when the skills are installed separately
+
+Found with Claude Desktop, which installs every `.skill` in its own plugin folder (no shared parent):
+- `fskx-creation` assumed `scientific-paper-extraction` was a sibling folder (`<spe>`). Its own copy of the
+  metadata schema was missing, so `preflight.py` silently skipped the schema check (a warning only).
+  Now each skill carries what it needs from the other: schema + `validate_metadata.py` in `fskx-creation`,
+  `pdf_tools.py` in `scientific-paper-extraction`. The instructions call the other skill through the Skill tool
+  and no longer need its path. Tests keep the copies identical and run each skill alone from a separate folder.
+- Setup text: Python 3.11 - 3.13 (3.10 does not work), `python3` instead of a hard-coded `python3.12`.
+
 ## 2026-12-09 - robust version
 
 Base: the original `fskx-creation` / `scientific-paper-extraction` skills, merged with the additions
