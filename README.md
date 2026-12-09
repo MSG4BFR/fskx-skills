@@ -18,10 +18,12 @@ archive for FSK-Lab / the FSKX platform.
 mkdir -p ~/.claude/skills && cp -r fskx-creation scientific-paper-extraction ~/.claude/skills/
 ```
 
-(project-wide: `<project>/.claude/skills/`). **claude.ai / Claude Desktop**: upload
-`dist/fskx-creation.skill` and `dist/scientific-paper-extraction.skill` under *Settings → Capabilities → Skills*.
+(project-wide: `<project>/.claude/skills/`). **claude.ai / Claude Desktop**: download the `.skill` files from the
+[latest release](https://github.com/MSG4BFR/fskx-skills/releases/tag/latest) (or from the FSKX platform's
+Skills page) and upload them under *Settings → Capabilities → Skills*. To build them yourself:
+`python tools/build_dist.py` (writes `dist/`).
 
-Python environment for the scripts (3.10 - 3.13; tested with 3.13):
+Python environment for the scripts (3.11 - 3.13, CI tests 3.11, 3.12 and 3.13; the platform's pinned `pymetadata` needs 3.11 or newer):
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
@@ -72,3 +74,11 @@ CAACS_DIR=<code-analysis-and-compliance-service> python tests/platform_parity.py
 run-validator code (needs the CAACS repository). `examples/` holds worked examples (working directory + built `.fskx`): four built from real papers (the papers
 themselves are not included) and two harmonized existing-code examples (`legacy-*`, originals in `tests/legacy/`).
 See [`CHANGES.md`](CHANGES.md) for what differs from the first version.
+
+## Releases (CI)
+
+Every push to `main` runs the tests, builds one `<skill>.skill` per top-level folder that contains a `SKILL.md`
+plus `index.json` (name, description, size, sha256, commit) with `tools/build_dist.py`, and attaches them to the
+rolling release `latest`. The FSKX platform's Skills page lets a curator publish exactly these files, so **adding a
+skill means adding a folder** whose `SKILL.md` frontmatter `name` equals the folder name. Protect `main` (pull
+request + review): what lands there is what curators are offered to publish.
