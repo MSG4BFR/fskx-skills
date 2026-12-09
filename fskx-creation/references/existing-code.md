@@ -13,7 +13,7 @@ deliverable; your job is the packaging contract around them. Everything else of 
    ```
    It lists literal assignments (parameter candidates, also `self.x = 1.0` in `__init__` and the body of an
    `if __name__ == "__main__":` block), computed variables (OUTPUT candidates), FSKX violations
-   (main guard, `argparse`, `input()`, `plt.show/savefig/close`, `setwd`, absolute paths, plotting calls,
+   (main guard, `argparse`, `input()`, `plt.show`, `plt.savefig`, bare `plt.close`, `setwd`, absolute paths, plotting calls,
    unseeded random numbers) and the libraries for `packages.json`.
 2. **Classify** each candidate (rule of `SKILL.md` step 2b: *if a user changed it, would the archive still
    be the published/validated model?*): scenario values → INPUT, calibrated/fitted/literature values →
@@ -29,7 +29,10 @@ deliverable; your job is the packaging contract around them. Everything else of 
    | `argparse`, `sys.argv`, `input()`, `readline` | replace by the injected parameters |
    | plotting inside the model code | cut it into `visualization.py` / `.r`, unchanged |
    | results computed inside plotting code or inside functions | compute them in the model script and assign them to top-level variables with the OUTPUT ids |
-   | `plt.show()`, `plt.savefig()`, `plt.close()`, `ggsave`, `png()` | delete |
+   | `plt.show()` | delete |
+   | `plt.savefig("x.png")` (Python) | keep the file: `plt.gcf().savefig("x.png")` (or `fig.savefig`). The platform deletes `plt.savefig(...)` lines, the `Figure` method survives and the Execution Tool shows the file |
+   | `ggsave("x.png")`, `png("x.png") ... dev.off()` (R) | keep (the Execution Tool shows the file); report that the platform, which wraps only device-free scripts, then writes no `plot.png` |
+   | bare `plt.close()` / `plt.close('all')` | delete (the platform saves the open figure *after* the script; a closed one gives a blank `plot.png`). `plt.close(fig)` of one earlier figure may stay |
    | `setwd(...)`, absolute paths, `install.packages` | delete / bare file name / `packages.json` |
    | a name is reused for something else later (e.g. `optimal_temp` is a class parameter *and* a sweep variable in `__main__`) | rename the **later reuse** (sweep variable, loop variable); never rename the parameter the user's code uses |
    | a loop variable in the visualization has the name of an OUTPUT (e.g. `population`) | rename the loop variable |
@@ -53,10 +56,14 @@ deliverable; your job is the packaging contract around them. Everything else of 
 
 ## The visualization in Mode A
 
-Keep the user's plotting code (moved to the visualization script). Do **not** redesign it. Report to the user
-if it does not resemble a figure of the paper, or does not show the INPUT values, and offer to improve it.
-Only the technical rules apply: no `show/savefig/close`, results used from the model script, no OUTPUT
-variable reassigned, the scenario box rule is a recommendation for *new* plots only.
+Keep the user's plotting code (moved to the visualization script) and **all** the figures it draws, each as
+its own image file. Do **not** redesign it. If the code draws several figures, leave the one that shows the
+scenario best as the last open figure (the platform's `plot.png`). Report to the user if a figure does not
+resemble a figure of the paper, or does not show the INPUT values, and if the paper has further figures the
+model could reproduce (Rule 3 in `SKILL.md`), and offer to add or improve them. Only the technical rules
+apply: no `plt.show()`, no `plt.savefig(...)` (use the `Figure` method), no bare `plt.close()`, results used
+from the model script, no OUTPUT variable reassigned; the scenario box rule is a recommendation for *new*
+plots only.
 
 ## The paper in Mode A
 

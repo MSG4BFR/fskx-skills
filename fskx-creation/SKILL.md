@@ -91,9 +91,13 @@ Decide:
 - **Mode A** (code given: only adapt it to the FSKX rules, `references/existing-code.md`) / **Mode B** (paper only: write the model). No paper at all (code only)? Mode A; the paper-derived metadata fields become clearly marked placeholders that you report.
 - **Which paper result is the model?** One model per archive. If the paper presents several
   models, **ASK** which one (or build one archive per model).
-- **Which figure should the visualization reproduce?** Note the figure number and what it shows.
-  If it is not obvious, or no figure matches the model output, **ASK**. If the user cannot be
-  asked (unattended run), choose the best-matching figure, and say so prominently in the report.
+- **Which figures can the visualization reproduce?** Make a **figure inventory** of the paper: every figure
+  (and every panel a, b, ...) with its number, what it shows, and one of **reproduce** (the model equations
+  and the numbers printed in the paper's tables/captions are enough), **partly** (e.g. the model curves yes,
+  the experimental data points are not published) or **cannot** (photo, scheme, other model, raw data not in
+  the paper). Rule 3 reproduces *all* of the first two kinds. Only the choice of the **main** figure (the one
+  that shows the user's scenario, drawn last) may need a question: if no figure matches the model output,
+  **ASK**; in an unattended run choose the best match and say so prominently in the report.
 
 Read `references/language-config.md` for the language conventions.
 
@@ -145,13 +149,19 @@ into editable scalars:
 INPUT values against it and either raise a clear error or print/return a warning - say which in
 the README. Do not extrapolate silently.
 
-**Rule 3 - The visualization must resemble a figure from the paper.** A bare single-line plot is
-not acceptable when the paper contains a figure the model can reproduce.
-- Reproduce **that** figure: same axes, ranges, family of curves, units. If several cases are drawn, draw the whole published family and highlight the selected case.
-- **Every INPUT parameter must be visible in the plot**, together with the looked-up constants and key outputs: the scenario must be reconstructable from the image alone. Put this text box **outside the axes** (right margin, `fig.subplots_adjust(right=0.74)` + `fig.text(0.76, 0.5, ...)`; see `references/code-harmonization.md`): a box inside the axes almost always hides curves, contour labels or the marked point.
-- Mark the user's point on the curve/surface and annotate the resulting value. Keep the marked point inside the axes: widen the axis range when the input lies on or beyond the edge (e.g. `max(15, 1.1 * storage_time)`).
-- Extend an axis beyond the paper's range only if the input is outside it; keep the published range as default.
-- The model must work when `visualization` is run **after** the model in the same namespace: it uses the injected INPUT variables and the model's results directly.
+**Rule 3 - The visualization reproduces the paper's figures: as many as the model can draw, not just one.**
+A paper usually has several figures that the model and the numbers printed in the paper can reproduce, and the
+user gets all of them from one run. A bare single-line plot is not acceptable, and neither is one figure when
+the inventory (Step 1) lists more reproducible ones.
+- **One figure per paper figure**, drawn as the paper draws it: same axes, ranges, curve family, units, the paper's figure number in the title. The panels (a), (b) of one figure are subplots of one figure, **both** drawn (not switched by an INPUT). Where the paper's axis label contradicts its own numbers, follow the numbers and report the deviation.
+- **Partly reproducible** figures: draw what the model gives (e.g. the regression lines), write on the figure that the paper's data points are not published and are not shown. **Never invent data points.** A figure that shows the paper's worked example with fixed numbers (from a caption or the text) is drawn with those numbers and labelled "paper's example, independent of the inputs".
+- **Cannot** be reproduced (photo, scheme, other model, raw data not in the paper): no plot; list it with the reason in the report.
+- **Save every figure to its own image file** with the *Figure method*: `fig.savefig("fig02_salmonella_regression.png", dpi=150, bbox_inches="tight")`. Name = `fig<NN>_<slug>.png`, two digits so the files sort in paper order, bare file name (working directory). Use `fig.savefig`, **not** `plt.savefig`: the platform deletes `plt.savefig(...)` lines (text match). The FSKX Execution Tool shows **every** image file a run writes (png, svg, pdf, jpg ... in any folder) and every matplotlib figure, up to 64.
+- **The main figure is drawn last and left open.** The platform's single-plot capture saves the *current* figure as `plot.png` after your script. Draw the figure that shows the scenario best (the user's point marked) last; close the others with `plt.close(fig)` of that figure - **never** a bare `plt.close()` or `plt.close('all')` (they make `plot.png` blank).
+- **Scenario box on every figure that depends on INPUTs**: all INPUT values, the looked-up constants and the key outputs, **outside the axes** (right margin, `fig.subplots_adjust(right=0.74)` + `fig.text(0.76, 0.5, ...)`; recipe in `references/code-harmonization.md`): a box inside the axes hides curves, labels or the marked point. Figures that do not depend on the inputs carry no box. Mark the user's point and annotate the resulting value where the figure has a place for it; keep it inside the axes (widen the axis when the input lies on or beyond the edge, e.g. `max(15, 1.1 * storage_time)`).
+- Keep the published axis ranges as default; extend them only if the input is outside.
+- **Size of the job:** the whole visualization script should run in well under a minute. Up to about a dozen figures is fine; if the paper has many more, reproduce the ones that carry the model and name the others in the report.
+- The model must work when the visualization is run **after** the model in the same namespace: it uses the injected INPUT variables and the model's results directly.
 
 ### Script rules (what the platform does with your code)
 
@@ -163,7 +173,7 @@ Therefore:
 - **Never assign INPUT/CONSTANT variables in the model or visualization script** (not even as "defaults"). They arrive injected. Document them in a comment block at the top of the model script.
 - **No `if __name__ == "__main__":`** in Python (the platform refuses the archive). No `argparse`, `input()`, `sys.argv`, `plt.show()` in the model script.
 - **Every OUTPUT parameter must be a variable that exists after the scripts have run** (top level, or created at top level by calling a function). Name the variable exactly like the `id`.
-- Plotting only in the visualization script. **Python: matplotlib; leave the figure open - no `plt.show()`, no `savefig`, no `plt.close()`.** The platform saves the open figure as `plot.png` *after* your script; if you call `savefig('plot.png')` and `plt.close()` yourself, it overwrites your plot with a blank one. **R:** draw to the default device (base graphics, or `print(p)` for ggplot2); do not open `png()`/`pdf()` yourself.
+- Plotting only in the visualization script (Rule 3). **Python: matplotlib, one `Figure` per paper figure, each saved with `fig.savefig("figNN_name.png")`; the main figure last and left open.** No `plt.show()`; no `plt.savefig(...)` (the platform deletes those lines; `fig.savefig` is safe); no bare `plt.close()` / `plt.close('all')` and no `savefig("plot.png")` (the platform saves the open figure as `plot.png` *after* your script, a closed figure gives a blank one). `plt.close(fig)` of an earlier figure is fine. **R:** draw to the default device (base graphics, or `print(p)` for each ggplot2 plot): every new page is one more figure (the Execution Tool saves each page as its own `plot_NNN.png`); the platform's single `plot.png` is the **last** page, so draw the main figure last. Do not open `png()`/`pdf()`/`ggsave()` yourself unless a figure needs it: the platform wraps only scripts without a device call, so with one it writes **no** `plot.png` (your own files still exist and the Execution Tool shows them).
 - Data files by bare filename (the working directory is the archive root); never absolute paths, never downloads.
 - Set random seeds when the model is stochastic and document the seed (a CONSTANT).
 - Python scripts run as a single concatenated file: do not rely on `__file__`, relative imports or module-level `return`.
@@ -179,8 +189,9 @@ make only the listed edits (parameter literals out, `__main__`/argparse/`input` 
 visualization script, results as top-level variables), and `scripts/compare_original.py` **proves** the
 archive computes the same OUTPUT values as the original code. Do not re-implement, rename or "fix" the
 model; report anything in the code that disagrees with the paper instead of changing it. Rule 2 still
-decides INPUT vs CONSTANT (ask when unclear); Rule 3 (paper figure) is not imposed on the user's own
-plotting code.
+decides INPUT vs CONSTANT (ask when unclear). Rule 3 (reproduce the paper's figures) is not imposed on the
+user's own plotting code, but **every figure their code draws is kept** (see `references/existing-code.md`) and
+you offer to add the paper's other reproducible figures afterwards.
 **Mode B:** write `model.py` / `model.r` and `visualization.py` / `visualization.r` from the
 paper following the rules above (Rules 1-3 apply in full).
 
@@ -267,7 +278,7 @@ python <this-skill>/scripts/run_fskx.py      <name>.fskx --set 'temp=12' --keep 
 ```
 
 - `validate_fskx.py` must end with *All validation checks PASSED*. Read the warnings too.
-- `run_fskx.py` must end with `RESULT: OK`, list every OUTPUT with a plausible value, and say `plot produced: yes`. **Open `run_default/run/plot.png` and look at it:** does it resemble the paper's figure? Are all INPUTs visible? Are axes/units right? Fix and rebuild until it does.
+- `run_fskx.py` must end with `RESULT: OK`, list every OUTPUT with a plausible value, and list the figures: `plot.png` (what the platform shows = the main figure) **and** one image file per paper figure. **Open every image in `run_default/run/` and look at it:** does it resemble its paper figure? Are all INPUTs visible where they matter? Are axes/units right? Is any image blank or a duplicate of another? Does the number of images match your figure inventory? Fix and rebuild until it does.
 - Run a **second scenario** (`--set name=value`, quoting as in sim.sedml: a string needs its quotes) and an **invalid** one (outside the validity range / unknown case) to confirm the error is clear.
 - Compare a result with the paper once more (Rule 1 number check) using the *built archive*, not your development script. **Mode A:** `compare_original.py` (all OUTPUT = MATCH) instead.
 - R models: `Rscript` must be installed, or `--r-docker rocker/r-ver:4.5`.
@@ -278,7 +289,7 @@ display), say so in the report.
 ## Step 8: Report to the user
 
 Short, factual: the archive path; mode and language (Mode A: the list of edits you made to the user's code and the `compare_original.py` result); which model/figure of the paper; the INPUT
-set and why other values are CONSTANT; the number check (paper value vs. yours); every deviation,
+set and why other values are CONSTANT; the figure inventory (which paper figures are reproduced, which only partly or not at all, and why; which one is the main figure and why); the number check (paper value vs. yours); every deviation,
 assumption and unresolved item (units not in FSKXO, ambiguous figure, rounded coefficients,
 extrapolation limits); the validation and run results; what was *not* verified. Do not claim
 more than was checked.
@@ -297,11 +308,12 @@ more than was checked.
 - [ ] Validity range stated and enforced; invalid selector gives a clear error
 - [ ] No INPUT/CONSTANT assigned in any script; no `__main__` guard; no `input()`/`plt.show()` in the model
 - [ ] ≥ 1 OUTPUT parameter; every OUTPUT variable exists after the run
-- [ ] Visualization reproduces an identifiable paper figure (or the user chose); all INPUTs visible; user's point marked
+- [ ] **Figure inventory** made; every reproducible figure (and panel) is drawn, each saved as `figNN_*.png` with `fig.savefig`; main figure last and open; partly/not reproducible ones named in the report; no invented data
+- [ ] Figures that depend on INPUTs show them (box outside the axes) and mark the user's point
 - [ ] `metaData.json` validated (Step 3), `languageWrittenIn` matches `packages.json`
 - [ ] `packages.json` lists every non-standard import
 - [ ] `README.txt` written for this model (not the boilerplate)
-- [ ] `validate_fskx.py` all PASS; `run_fskx.py` RESULT OK (default + second scenario); plot viewed
+- [ ] `validate_fskx.py` all PASS; `run_fskx.py` RESULT OK (default + second scenario); every image viewed
 - [ ] Report written (Step 8)
 
 ## Key resources

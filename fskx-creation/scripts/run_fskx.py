@@ -25,6 +25,7 @@ neither Rscript nor Docker is available.
 """
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -41,6 +42,8 @@ if str(_HERE) not in sys.path:
     sys.path.insert(0, str(_HERE))
 
 import fskx_common as C  # noqa: E402
+
+IMAGE_SUFFIXES = (".png", ".svg", ".pdf", ".jpg", ".jpeg", ".gif", ".webp", ".bmp")
 
 NS_RDF = "http://www.w3.org/1999/02/22-rdf-syntax-ns#"
 NS_DC = "http://purl.org/dc/elements/1.1/"
@@ -286,6 +289,7 @@ def main():
 
     env = dict(os.environ, MPLBACKEND="Agg", PYTHONIOENCODING="utf-8")
     before = {p.name for p in root.iterdir()}
+    before_rel = {str(p.relative_to(root)) for p in root.rglob("*") if p.is_file()}
     if lang == "py":
         cmd = [sys.executable, script_name]
     elif lang == "r":
@@ -349,22 +353,40 @@ def main():
     new = sorted(p.name for p in root.iterdir() if p.name not in before and p.name not in
                  ("parameters.json", "parameters.txt", script_name))
     print("\n".join(status))
-    plot = [n for n in new if n.lower().endswith((".png", ".pdf", ".svg", ".jpg"))] or \
-           (["plot.png"] if (root / "plot.png").exists() else [])
-    print("  files created: %s" % (", ".join(new + (["plot.png"] if (root / 'plot.png').exists() and 'plot.png' not in new else [])) or "none"))
-    print("  plot produced: %s" % ("yes (%s)" % ", ".join(plot) if plot else "NO - the visualization script produced no figure"))
-    if (root / "plot.png").exists() and plot_is_blank(root / "plot.png"):
-        print("  WARNING: plot.png is BLANK. A visualization script that calls plt.savefig('plot.png') and "
-              "plt.close() itself is overwritten by an empty figure: remove savefig/close and leave the figure open.")
+    print("  files created: %s" % (", ".join(new) or "none"))
+    # figures: what the platform shows (plot.png = the open figure at the end) and every image file the
+    # script wrote (the FSKX Execution Tool shows all of them; Rule 3 = one file per paper figure)
+    images = sorted(str(p.relative_to(root)) for p in root.rglob("*")
+                    if p.is_file() and p.suffix.lower() in IMAGE_SUFFIXES and p.name != "plot.png"
+                    and str(p.relative_to(root)) not in before_rel)
+    platform_plot = (root / "plot.png").exists()
+    print("  plot.png (what the platform shows): %s" % ("yes" if platform_plot else "NO"))
+    print("  figure files written by the script: %s" % (("%d: %s" % (len(images), ", ".join(images))) if images else "none"))
+    if lang == "py" and not platform_plot and not images:
+        print("  NO figure at all: the visualization script produced no figure")
+    blank = []
+    for img in (["plot.png"] if platform_plot else []) + images:
+        if img.lower().endswith(".png") and plot_is_blank(root / img):
+            blank.append(img)
+    seen = {}
+    for img in images:
+        digest = hashlib.sha256((root / img).read_bytes()).hexdigest()
+        if digest in seen:
+            print("  WARNING: %s and %s are identical files: two paper figures drawn into the same Figure?" % (seen[digest], img))
+        seen.setdefault(digest, img)
+    if blank:
+        print("  WARNING: BLANK image(s): %s. Usual cause: a bare plt.close() / plt.close('all') (or savefig + close of "
+              "the main figure) in the visualization script: the platform saves the OPEN figure after the script. "
+              "Close only specific earlier figures with plt.close(fig) and leave the main figure open." % ", ".join(blank))
         missing = missing or []
-        blank = True
-    else:
-        blank = False
+    if len(images) == 0 and platform_plot:
+        print("  NOTE: only plot.png. Rule 3: one named file per reproducible paper figure "
+              "(fig.savefig('figNN_*.png')), the main figure last.")
     if missing:
         print("\nRESULT: FAILED - OUTPUT parameter(s) never defined by the scripts: %s" % ", ".join(missing))
         sys.exit(1)
     if blank:
-        print("\nRESULT: FAILED - blank plot")
+        print("\nRESULT: FAILED - blank image")
         sys.exit(1)
     if a.keep:
         print("results kept in %s" % root)

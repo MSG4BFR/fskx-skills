@@ -1,5 +1,24 @@
 # Changes
 
+## 2026-12-10 - several figures per model
+
+Found with the van Asselt paper: the skill reproduced one figure although the paper has five the model can draw
+(Figs. 1, 2, 3, 4, 6). The "one plot per model" rule was a remnant of FSK-Lab; the FSKX Execution Tool shows every
+image file a run writes and every matplotlib figure (checked: Python `fig.savefig` files, R pages on the default
+device, an R `png()` device).
+- Rule 3 now: make a **figure inventory** of the paper and reproduce every figure/panel the model and the paper's
+  numbers can draw, partly reproducible ones as far as honest (no invented data points), each saved as
+  `figNN_<slug>.png` with the **Figure method** `fig.savefig`; the main figure is drawn **last and left open**.
+  The platform's validator still keeps one `plot.png` (the open figure at the end), deletes `plt.savefig(...)` lines
+  with other names (text match; `fig.savefig` survives) and uploads only `plot.*`: so `plt.close(fig)` of earlier
+  figures is fine, a bare `plt.close()` / `plt.close('all')` is an error (blank `plot.png`).
+- `preflight.py`: new checks (`plt.close()` / `'all'`, `plt.savefig(` loses its file, `savefig` path must be a bare
+  file name, one figure only / several unsaved figures hints, R own-device note). `run_fskx.py` lists `plot.png` and
+  every image file, and fails on blank images, warns on identical files.
+- Mode A keeps every figure the user's code draws (`plt.savefig(x)` becomes `plt.gcf().savefig(x)`).
+- Example `van-asselt-2006-dz-values-python` now draws Figs. 1, 2, 3, 4, 6 (Fig. 5 documented as not reproducible).
+- 12 new tests.
+
 ## 2026-12-10 - works when the skills are installed separately
 
 Found with Claude Desktop, which installs every `.skill` in its own plugin folder (no shared parent):

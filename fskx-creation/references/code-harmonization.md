@@ -114,7 +114,7 @@ output variables are in scope (e.g., `output_df`, result arrays).
 
 - Import of plotting libraries
 - Plot creation using the model's output variables
-- Nothing else: the platform saves the open figure as `plot.png` itself (do NOT call `savefig`, `plt.show()` or `plt.close()`; in R draw to the default device)
+- One figure per paper figure (Rule 3 in `SKILL.md`), each saved with `fig.savefig("figNN_name.png")`; the main figure **last and left open**: the platform saves the open figure as `plot.png` itself (do NOT call `plt.show()`, `plt.savefig(...)` or a bare `plt.close()`; in R draw to the default device)
 
 ### What must NOT be in the visualization script
 
@@ -133,7 +133,8 @@ ax.plot(output_df['time'], output_df['concentration'])
 ax.set_xlabel('Time (hours)')
 ax.set_ylabel('Concentration (log CFU/g)')
 plt.tight_layout()
-# no savefig / show / close: leave the figure open, the platform saves it as plot.png
+# the only figure, so also the main one: leave it open, the platform saves it as plot.png
+# (with several figures see "Several figures" below: fig.savefig for each, main one last)
 ```
 
 **R example:**
@@ -148,6 +149,52 @@ p <- ggplot(output_df, aes(x = time, y = concentration)) +
 
 print(p)   # draw on the default device; the platform saves it as plot.png (no ggsave / png())
 ```
+With several R plots: `print(p2)`, `print(p3)`, ... and the main plot last; every page becomes its own
+`plot_NNN.png` in the Execution Tool, the platform keeps the last page as `plot.png`. A `png()` / `pdf()` /
+`ggsave()` call anywhere in the script switches the platform's wrapper off (no `plot.png` at all).
+
+## Several figures (Rule 3): one file per paper figure, main figure last
+
+```python
+import numpy as np
+import matplotlib.pyplot as plt
+
+
+def _scenario_box(fig, text):                      # box OUTSIDE the axes (see the next recipe)
+    fig.subplots_adjust(right=0.74)
+    fig.text(0.76, 0.5, text, ha="left", va="center", fontsize=9,
+             bbox=dict(boxstyle="round", fc="white", ec="grey"))
+
+
+def _save(fig, name):
+    # Figure METHOD on purpose: the platform deletes lines containing "plt.savefig(".
+    fig.savefig(name, dpi=150, bbox_inches="tight")
+
+
+# ---- Fig. 2 (secondary) ---------------------------------------------------------------------
+fig2, ax = plt.subplots(figsize=(10, 6.5))
+# ... the curves of the paper's Fig. 2, computed from the model's equation / the bundled table ...
+ax.set_title("Fig. 2 - ...")
+_scenario_box(fig2, "INPUT\n  organism: %s\n  T = %.1f degC" % (organism, temperature))
+_save(fig2, "fig02_salmonella_regression.png")
+plt.close(fig2)                                    # THIS figure; never plt.close() or plt.close('all')
+
+# ---- Fig. 4: the paper's worked example (numbers from its caption), independent of the inputs ----
+fig4, ax = plt.subplots(figsize=(9, 5.5))
+# ... ax.text(..., "paper's example, independent of the inputs") ...
+_save(fig4, "fig04_linear_inactivation_example.png")
+plt.close(fig4)
+
+# ---- Fig. 1 (MAIN: shows the user's point) - drawn LAST and left open --------------------------
+fig1, ax = plt.subplots(figsize=(11.5, 7))
+# ... ax.plot(temperature, log_d, "o") ...
+_scenario_box(fig1, "INPUT\n  ...")
+_save(fig1, "fig01_all_pathogens.png")
+# no plt.close, no plt.show: the platform saves this open figure as plot.png
+```
+The result of one run: `fig01_...png`, `fig02_...png`, `fig04_...png` (the Execution Tool shows all of them,
+in this order) and the platform's `plot.png` (= Fig. 1). Panels (a), (b) of one paper figure are
+`fig, (ax_a, ax_b) = plt.subplots(2, 1, ...)`, both drawn. Do not draw data points the paper does not publish.
 
 ## Visualization recipe: scenario box outside the axes
 
@@ -167,8 +214,9 @@ fig.text(0.76, 0.5,
          % (temperature, storage_time, log_increase),
          ha="left", va="center", fontsize=9, bbox=dict(boxstyle="round", fc="white", ec="grey"))
 ```
-No `plt.show()` and no `savefig` are needed: the platform saves the open figure. Do not call
-`plt.tight_layout()` after `subplots_adjust` (it undoes the margin).
+For the one main figure no `plt.show()` and no save call are needed: the platform saves the open figure
+(other figures: `fig.savefig`, see above). Do not call `plt.tight_layout()` after `subplots_adjust` (it
+undoes the margin).
 
 ## Common Harmonization Patterns
 
@@ -195,7 +243,7 @@ The values `25.0` and `0.5` go into sim.sedml as `<changeAttribute>` elements.
 ```python
 result = compute_model(params)
 plt.plot(result)             # <- plotting mixed with model
-plt.savefig('output.png')   # <- also dropped by the platform
+plt.savefig('output.png')   # <- the platform deletes plt.savefig(...) lines
 ```
 
 **After — model.py:**
@@ -207,7 +255,10 @@ output_df = pd.DataFrame(result)
 **After — visualization.py:**
 ```python
 import matplotlib.pyplot as plt
-plt.plot(output_df)          # no savefig: the platform saves the open figure
+fig, ax = plt.subplots()
+ax.plot(output_df)
+fig.savefig('output.png')    # keep the file the user had (Figure method survives the platform)
+# the figure stays open: the platform also saves it as plot.png
 ```
 
 ### Pattern: Python script with __main__ guard
@@ -347,10 +398,11 @@ the V10 check; `param_a` / `param_b` are OUTPUT, so assigning them is correct.
 
 The visualization is part of the deliverable, not decoration.
 
-- Reproduce an identifiable figure from the paper — same axes, ranges and curve
-  family. **If unsure which figure to target, ask the user.**
+- Reproduce **every** figure (and panel) of the paper that the model and the paper's own numbers can
+  draw — same axes, ranges and curve family — one `fig.savefig("figNN_*.png")` each, the main figure
+  last and open (Rule 3 in `SKILL.md`). **If unsure which one is the main figure, ask the user.**
 - Draw the whole published family of curves and highlight the selected case.
-- Render **every INPUT parameter** in a text box on the plot, together with the
+- Render **every INPUT parameter** in a text box on each plot that depends on it, together with the
   looked-up constants and the key outputs.
 - Mark the user's specific scenario point on the curve and annotate its result.
 - Read the injected variables from scope; never re-declare or hardcode them.
