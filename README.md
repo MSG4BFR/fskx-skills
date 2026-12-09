@@ -8,7 +8,7 @@ archive for FSK-Lab / the FSKX platform.
 | [`fskx-creation`](fskx-creation/SKILL.md) | Paper (+ code, R or Python) → harmonized model, visualization, `metaData.json`, packaging, validation, headless test run → `.fskx` |
 | [`scientific-paper-extraction`](scientific-paper-extraction/SKILL.md) | Paper → `metaData.json` (Generic Model Metadata Schema 1.04) that passes the platform's validation |
 
-`fskx-creation` calls `scientific-paper-extraction` through the Skill tool, so install both; where they are installed does not matter (Claude Desktop puts every skill in its own folder). Each skill carries the few files it needs from the other (schema, `validate_metadata.py`, `pdf_tools.py`); a test keeps the copies identical.
+`fskx-creation` calls `scientific-paper-extraction` through the Skill tool, so **install both**. Each skill also carries the few files it needs from the other (schema, `validate_metadata.py`, `pdf_tools.py`); a test keeps the copies identical.
 
 ## Install
 
@@ -18,10 +18,17 @@ archive for FSK-Lab / the FSKX platform.
 mkdir -p ~/.claude/skills && cp -r fskx-creation scientific-paper-extraction ~/.claude/skills/
 ```
 
-(project-wide: `<project>/.claude/skills/`). **claude.ai / Claude Desktop**: download the `.skill` files from the
-[latest release](https://github.com/MSG4BFR/fskx-skills/releases/tag/latest) (or from the FSKX platform's
-Skills page) and upload them under *Settings → Capabilities → Skills*. To build them yourself:
-`python tools/build_dist.py` (writes `dist/`).
+(project-wide: `<project>/.claude/skills/`).
+
+**Claude Desktop** - install the **plugin** `fskx-creation-plugin.plugin` from the
+[latest release](https://github.com/MSG4BFR/fskx-skills/releases/tag/latest) (or from the FSKX platform's Skills
+page), not the separate `.skill` files: Desktop gives every uploaded `.skill` its own plugin folder, and a skill
+cannot find its sibling skill across plugins. The `.plugin` file (a zip with `.claude-plugin/plugin.json` and
+`skills/<name>/` for **both** skills) keeps them together.
+
+**claude.ai** - upload the two `.skill` files under *Settings → Capabilities → Skills*.
+
+To build all files yourself: `python tools/build_dist.py` (writes `dist/`).
 
 Python environment for the scripts (3.11 - 3.13, CI tests 3.11, 3.12 and 3.13; the platform's pinned `pymetadata` needs 3.11 or newer):
 
@@ -32,6 +39,10 @@ pip install -r fskx-creation/scripts/requirements-pdf.txt   # to read PDFs / ren
 ```
 
 ## Use
+
+For any run where fidelity matters, say so: *"Follow the skills strictly: read every file they refer to and list every
+step you skipped or deviated from in your report."* (The skill requires a step ledger in the report; an assistant
+can still be hurried, and the validators check the output, not the reading.)
 
 Give Claude the paper (PDF) and, if you have it, the model code:
 
