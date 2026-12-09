@@ -23,7 +23,7 @@ mkdir -p ~/.claude/skills && cp -r fskx-creation scientific-paper-extraction ~/.
 Skills page) and upload them under *Settings → Capabilities → Skills*. To build them yourself:
 `python tools/build_dist.py` (writes `dist/`).
 
-Python environment for the scripts (3.10 - 3.13; tested with 3.13):
+Python environment for the scripts (3.11 - 3.13, CI tests 3.11, 3.12 and 3.13; the platform's pinned `pymetadata` needs 3.11 or newer):
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
