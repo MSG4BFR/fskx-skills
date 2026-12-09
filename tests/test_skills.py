@@ -13,6 +13,7 @@ of the skills (see CHANGES.md).
 import copy
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -740,3 +741,40 @@ def test_r_own_device_hint(tmp_path):
     (d / "visualization.R").write_text('png("fig02_x.png")\nplot(1:3)\ndev.off()\nplot(1:3)\n')
     rc, txt = run("preflight.py", "--local_dir", d)
     assert "will write no plot.png at all" in txt and "draw the main figure last" in txt, txt
+
+
+# ---------------------------------------------------------------------------
+# the reading steps cannot be skipped silently (Claude Desktop admitted skipping the reference files)
+# ---------------------------------------------------------------------------
+def _read_first_table():
+    text = (ROOT / "fskx-creation" / "SKILL.md").read_text(encoding="utf-8")
+    start = text.index("## Step 0a: Read first")
+    return text[start:text.index("## Step 0: Set up")]
+
+
+def test_every_reference_markdown_is_in_the_read_first_table():
+    table = _read_first_table()
+    for md in sorted((ROOT / "fskx-creation" / "references").glob("*.md")):
+        assert f"`{md.name}`" in table, f"{md.name} is not in the Step 0a table of fskx-creation/SKILL.md"
+
+
+def test_read_first_table_names_only_existing_files_and_the_must_reads_are_marked_always():
+    table = _read_first_table()
+    for name in re.findall(r"^\| `([^`]+\.md)`", table, re.M):
+        assert (ROOT / "fskx-creation" / "references" / name).is_file(), name
+    for must in ("language-config.md", "code-harmonization.md"):
+        assert re.search(r"`%s` \| \*\*always\*\*" % re.escape(must), table), must
+
+
+def test_ledger_and_checklist_require_the_reading_to_be_reported():
+    text = (ROOT / "fskx-creation" / "SKILL.md").read_text(encoding="utf-8")
+    assert "**Step ledger first**" in text
+    assert "- [ ] **Read-first table (Step 0a) done**" in text
+
+
+def test_extraction_skill_first_step_is_marked_required():
+    text = (ROOT / "scientific-paper-extraction" / "SKILL.md").read_text(encoding="utf-8")
+    assert "### Step 1: Read first (required" in text
+    for name in ("field-mapping-guide.md", "example-metadata-full.json"):
+        assert (ROOT / "scientific-paper-extraction" / "references" / name).is_file()
+        assert name in text.split("### Step 2")[0]

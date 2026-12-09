@@ -1,5 +1,20 @@
 # Changes
 
+## 2026-12-10 - one plugin for Claude Desktop, reading cannot be skipped silently
+
+Claude Desktop installs every uploaded `.skill` as its **own plugin** and a skill cannot see a skill of another
+plugin. The skills that call each other must be in the same plugin.
+- `tools/build_dist.py` also builds `fskx-creation-plugin.plugin` (zip: `.claude-plugin/plugin.json`, `README.md`,
+  `skills/<every skill>/`), listed in `index.json` as `plugin` (name, file, version, skills, size, sha256). CI puts it
+  into the release `latest`. Desktop users install this one file; claude.ai users still upload the `.skill` files.
+- Claude Desktop reported that it had not read the reference files (the validators passed, so it felt done). Now:
+  **Step 0a "Read first"** table in `fskx-creation` (which file, when, what it decides; the two files that matter for
+  every run are marked *always*), a **step ledger** (done / skipped / deviated, with reason) at the top of the report,
+  a checklist item, and the extraction skill's Step 1 is "Read first (required)" instead of "Orient". Tests fail when a
+  reference file is missing from the table. Not done on purpose: a "read receipt" check in the preflight (it proves
+  nothing and is easy to fake; the ledger is more honest, and the preflight already checks the conventions mechanically).
+- README: prompt wording for runs where fidelity matters.
+
 ## 2026-12-10 - several figures per model
 
 Found with the van Asselt paper: the skill reproduced one figure although the paper has five the model can draw

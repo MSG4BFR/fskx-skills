@@ -35,10 +35,12 @@ Required objects (relaxed schema): `generalInformation` {`name`, `identifier`, `
 
 ## Workflow
 
-### Step 1: Orient (do not read the 100 KB schema top to bottom)
-1. Read `references/field-mapping-guide.md` (where each field lives in a paper).
-2. Open `references/example-metadata-full.json` (complete) or `example-metadata.json` (compact) as template - both are validated.
-3. Consult `references/genericModelMetadataSchema_104_relaxed.json` only for the object you are filling (search for its name) when a field is unclear.
+### Step 1: Read first (required - not optional background)
+Do this before you extract anything; the result is judged against these files.
+1. **Read `references/field-mapping-guide.md` completely** (where each field lives in a paper).
+2. **Open `references/example-metadata-full.json`** (complete) or `example-metadata.json` (compact) and use it as the template - both are validated.
+3. Do not read the 100 KB schema top to bottom: consult `references/genericModelMetadataSchema_104_relaxed.json` only for the object you are filling (search for its name) when a field is unclear.
+4. When you were called by `fskx-creation`, tell it in your answer that 1 and 2 were done (its report lists it).
 
 ### Step 2: Read the paper
 Read all of it, including tables, equations and figure captions. **PDF text extraction loses minus

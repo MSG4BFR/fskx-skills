@@ -34,7 +34,7 @@ supplied you restructure it (**Mode A**). Both modes follow the same steps.
 
 ## Workflow
 
-0. **Set up** (once): find the skill folders, create a Python environment.
+0. **Read first** (the table below) and **set up** (once): create a Python environment.
 1. **Read** the paper (and the code); decide language and mode.
 2. **Design the model** (Step 2b rules) and **harmonize** the code.
 3. **Extract metadata** → `metaData.json` with the `scientific-paper-extraction` skill.
@@ -48,12 +48,30 @@ Stop and ask the user (do not guess) at the points marked **ASK**.
 
 ---
 
+## Step 0a: Read first - before any code
+
+This file is the workflow; the details that make an archive valid are in the reference files. **Open and read
+the files marked "always" completely now**, and the others at the step named (not "when stuck": the validators
+check the output, they cannot tell whether you followed the guidance). Skimming file names does not count.
+
+| File (in `<this-skill>/references/`) | Read | What it decides |
+|---|---|---|
+| `language-config.md` | **always**, now | language conventions, `x-py` vs `x-python`, package version rules |
+| `code-harmonization.md` | **always**, before Step 2 | how to split model and visualization code; the recipes for the scenario box and for **several figures** (Rule 3) |
+| `existing-code.md` | **Mode A** (the user gave code), before touching it | the minimal-edit procedure and the equivalence proof |
+| `fskx-file-templates.md` | before Step 4 | the files of the archive and `fskx_config.json` |
+| `fskxo-mapping.md` | only if you do Step 5 (`parameters.ttl`) | FSKXO terms |
+| the `scientific-paper-extraction` skill (`SKILL.md`, and the files it tells you to read) | at Step 3 | `metaData.json` rules |
+
+At the end, the report (Step 8) contains a **step ledger**: for every step and every file above, *done*,
+*skipped* or *deviated*, with the reason. Do not write "followed the skill" unless the ledger shows it.
+
 ## Step 0: Set up
 
 Paths: `<this-skill>` is the folder that contains this `SKILL.md` (the skill's base directory). Everything
-the commands below need is inside it, **including the metadata validator and schema**: do not assume that
-`scientific-paper-extraction` is a sibling folder. Claude Desktop installs every skill in its own folder, so it
-can be anywhere. You never need its path: you call it through the Skill tool (Step 3).
+the commands below need is inside it, **including the metadata validator and schema**. In a Claude Desktop
+plugin that contains both skills they sit side by side under `skills/`; installed on their own they can be
+anywhere, so never rely on a sibling path: you call `scientific-paper-extraction` through the Skill tool (Step 3).
 
 ```bash
 # Use the newest of python3.13 / python3.12 / python3.11 that exists (`python3 --version`); the platform runs 3.12.
@@ -288,7 +306,9 @@ display), say so in the report.
 
 ## Step 8: Report to the user
 
-Short, factual: the archive path; mode and language (Mode A: the list of edits you made to the user's code and the `compare_original.py` result); which model/figure of the paper; the INPUT
+**Step ledger first** (a table the user can read in ten seconds): one row per Step 0a-8 and per reference file of the table in Step 0a, with *done* / *skipped* / *deviated* and the reason, e.g. `fskxo-mapping.md | skipped | no parameters.ttl requested`. A step you did not do is listed as skipped, never silently left out.
+
+Then, short and factual: the archive path; mode and language (Mode A: the list of edits you made to the user's code and the `compare_original.py` result); which model/figure of the paper; the INPUT
 set and why other values are CONSTANT; the figure inventory (which paper figures are reproduced, which only partly or not at all, and why; which one is the main figure and why); the number check (paper value vs. yours); every deviation,
 assumption and unresolved item (units not in FSKXO, ambiguous figure, rounded coefficients,
 extrapolation limits); the validation and run results; what was *not* verified. Do not claim
@@ -302,6 +322,7 @@ more than was checked.
 
 ## Quality checklist
 
+- [ ] **Read-first table (Step 0a) done** - the "always" files were opened and read; the **step ledger** is in the report
 - [ ] Equations, symbols, units follow the paper; equation numbers cited (Mode A: discrepancies *reported*, not changed)
 - [ ] **Number check** from the paper reproduced (or deviation explained with numbers); **Mode A: `compare_original.py` = all MATCH**
 - [ ] No fitted/published constant is an INPUT; per-case tables are bundled CSV + selector + OUTPUTs
