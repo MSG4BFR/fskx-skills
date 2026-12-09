@@ -1,0 +1,215 @@
+{
+  "modelType": "genericModel",
+  "generalInformation": {
+    "name": "Example: Predictive growth model for Salmonella in chicken",
+    "source": "EVENTS (MEETING OR CONFERENCE)",
+    "identifier": "10.1234/example.doi",
+    "description": "A predictive microbiology model describing the growth kinetics of Salmonella spp. on chicken meat as a function of temperature and time. The model uses the Baranyi framework to predict bacterial concentration changes during storage.",
+    "objective": "To develop and validate a predictive model for Salmonella growth on chicken breast meat that can be used for quantitative microbial risk assessment and shelf-life determination.",
+    "author": [
+      {
+        "title": "Dr.",
+        "familyName": "Smith",
+        "givenName": "John",
+        "email": "john.smith@university.edu",
+        "telephone": "030 12345678",
+        "streetAddress": "University Street 1",
+        "country": "Germany",
+        "region": "Berlin-Brandenburg",
+        "gender": "male",
+        "organization": "University Food Safety Lab"
+      }
+    ],
+    "creator": [
+      {
+        "title": "Dr.",
+        "familyName": "Doe",
+        "givenName": "Jane",
+        "email": "jane.doe@institution.org",
+        "telephone": "030 98765432",
+        "streetAddress": "Research Avenue 10",
+        "country": "Germany",
+        "region": "Berlin-Brandenburg",
+        "organization": "BfR"
+      }
+    ],
+    "creationDate": [
+      2025,
+      11,
+      10
+    ],
+    "modificationDate": [
+      [
+        2025,
+        11,
+        10
+      ]
+    ],
+    "rights": "Creative Commons Attribution 4.0",
+    "availability": "true",
+    "language": "English",
+    "software": "FSK-Lab",
+    "languageWrittenIn": "R 4.0",
+    "format": ".fskx",
+    "modelCategory": {
+      "modelClass": "Generic model",
+      "modelClassComment": "Predictive microbiology model",
+      "basicProcess": [
+        "Growth"
+      ]
+    },
+    "status": "Curated",
+    "reference": [
+      {
+        "isReferenceDescription": true,
+        "date": "2024",
+        "title": "Predictive Model for Salmonella Growth on Chicken",
+        "doi": "10.1234/paper.doi",
+        "authorList": "Smith J, Doe J, Johnson A",
+        "abstract": "This study developed a predictive model for Salmonella growth kinetics...",
+        "volume": "123",
+        "issue": "4",
+        "status": "Published",
+        "website": "https://journal.example.com/article"
+      }
+    ]
+  },
+  "scope": {
+    "product": [
+      {
+        "name": "Chicken breast",
+        "description": "Raw chicken breast meat",
+        "unit": "g",
+        "method": [
+          "Conventional production"
+        ],
+        "packaging": [
+          "Vacuum packed"
+        ],
+        "treatment": [
+          "Refrigerated storage"
+        ],
+        "originCountry": "Germany",
+        "originArea": "Brandenburg"
+      }
+    ],
+    "hazard": [
+      {
+        "type": "Biological agent",
+        "name": "Salmonella spp.",
+        "description": "Foodborne pathogen",
+        "unit": "log10(CFU/g)"
+      }
+    ],
+    "populationGroup": [
+      {
+        "name": "General population",
+        "targetPopulation": "General consumers",
+        "populationDescription": [
+          "All age groups"
+        ]
+      }
+    ],
+    "generalComment": "Model describes growth of Salmonella on chicken at various temperatures",
+    "temporalInformation": "2020-2024"
+  },
+  "dataBackground": {
+    "study": {
+      "identifier": "salmonella_growth_2024",
+      "title": "Salmonella Growth Kinetics Study",
+      "description": "Laboratory study of Salmonella growth on chicken breast at various temperatures",
+      "designType": "Experimental study",
+      "assayMeasurementType": "Bacterial enumeration",
+      "protocolName": "Bacterial enumeration protocol",
+      "protocolDescription": "Standard plate counting method for Salmonella"
+    },
+    "studySample": [
+      {
+        "sampleName": "Chicken breast samples",
+        "samplingStrategy": "Random sampling",
+        "typeOfSamplingProgram": "Research study",
+        "samplingMethod": "Aseptic collection",
+        "samplingSize": "100.0",
+        "lotSizeUnit": "g",
+        "samplingPoint": "Retail",
+        "protocolOfSampleCollection": "Random aseptic collection of 100 g portions",
+        "samplingPlan": "Simple random sampling",
+        "samplingWeight": "100.0"
+      }
+    ],
+    "laboratory": [
+      {
+        "accreditation": [
+          "Accredited"
+        ],
+        "name": "Food Safety Laboratory",
+        "country": "Germany"
+      }
+    ],
+    "assay": [
+      {
+        "name": "Plate count",
+        "description": "Standard plate counting method",
+        "detectionLimit": "10",
+        "quantificationLimit": "100",
+        "contaminationRange": "10-10000"
+      }
+    ]
+  },
+  "modelMath": {
+    "parameter": [
+      {
+        "id": "mu_max",
+        "classification": "OUTPUT",
+        "name": "Maximum specific growth rate",
+        "description": "Maximum growth rate of Salmonella at optimal conditions",
+        "unit": "log10(CFU/g)/h",
+        "dataType": "DOUBLE"
+      },
+      {
+        "id": "T",
+        "classification": "INPUT",
+        "name": "Temperature",
+        "description": "Storage temperature",
+        "unit": "°C",
+        "dataType": "DOUBLE",
+        "value": "25.0"
+      },
+      {
+        "id": "model_name",
+        "classification": "CONSTANT",
+        "name": "Model identifier",
+        "description": "Name of the mathematical model used",
+        "unit": "[]",
+        "dataType": "STRING",
+        "value": "\"Baranyi\""
+      },
+      {
+        "id": "growth_data",
+        "classification": "INPUT",
+        "name": "Observed growth curves",
+        "description": "Matrix of time-series bacterial count measurements",
+        "unit": "log10(CFU/g)",
+        "dataType": "MATRIXOFNUMBERS",
+        "value": "[[0, 3.1], [6, 4.2], [12, 6.0]]"
+      }
+    ],
+    "qualityMeasures": [
+      {
+        "sse": 0.15,
+        "mse": 0.12,
+        "rmse": 0.35,
+        "aic": 45.3,
+        "bic": 52.1,
+        "rsquared": 0.95
+      }
+    ],
+    "modelEquation": [
+      {
+        "name": "Baranyi growth model",
+        "modelEquation": "log10(N) = log10(N0) + mu_max * t - ln(1 + (exp(mu_max*t)-1)/exp(A))"
+      }
+    ],
+    "fittingProcedure": "Non-linear least squares regression using R package 'nlme'"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "Language": "R 4.5",
+  "PackageList": [
+    {
+      "Package": "gridBase",
+      "Version": "0.4"
+    },
+    {
+      "Package": "gridExtra",
+      "Version": "2.3"
+    }
+  ]
+}

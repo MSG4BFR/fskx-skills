@@ -1,0 +1,13 @@
+{
+  "Language": "Python 3.12",
+  "PackageList": [
+    {
+      "Package": "matplotlib",
+      "Version": ""
+    },
+    {
+      "Package": "numpy",
+      "Version": ""
+    }
+  ]
+}

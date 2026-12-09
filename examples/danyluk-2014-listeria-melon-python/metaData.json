@@ -1,0 +1,168 @@
+{
+  "modelType": "genericModel",
+  "generalInformation": {
+    "name": "Growth of Listeria monocytogenes on cut cantaloupe, honeydew and watermelon",
+    "source": "Danyluk et al. 2014, Food Microbiology 38:52-55",
+    "identifier": "10.1016/j.fm.2013.08.001",
+    "description": "Square-root (Ratkowsky) model of the growth rate of L. monocytogenes on fresh-cut melons as a function of storage temperature (4-25 degC); no lag phase assumed.",
+    "objective": "To model L. monocytogenes growth on fresh-cut cantaloupe, honeydew and watermelon as a function of temperature and to compare it with models for Salmonella and E. coli O157:H7.",
+    "author": [
+      {
+        "givenName": "Michelle D.",
+        "familyName": "Danyluk",
+        "email": "mddanyluk@ufl.edu",
+        "organization": "University of Florida"
+      },
+      {
+        "givenName": "Loretta M.",
+        "familyName": "Friedrich",
+        "email": "mddanyluk@ufl.edu",
+        "organization": "University of Florida"
+      },
+      {
+        "givenName": "Donald W.",
+        "familyName": "Schaffner",
+        "email": "mddanyluk@ufl.edu",
+        "organization": "Rutgers University"
+      }
+    ],
+    "creator": [
+      {
+        "givenName": "Skill",
+        "familyName": "Test",
+        "email": "skilltest@example.org",
+        "organization": "FSKX skill end-to-end test"
+      }
+    ],
+    "creationDate": [
+      2013,
+      8,
+      30
+    ],
+    "modificationDate": [
+      [
+        2026,
+        12,
+        9
+      ]
+    ],
+    "rights": "(c) 2013 Elsevier Ltd. All rights reserved.",
+    "availability": "true",
+    "language": "English",
+    "software": "Python",
+    "languageWrittenIn": "Python 3.12",
+    "format": ".fskx",
+    "modelCategory": {
+      "modelClass": "Predictive model",
+      "modelSubClass": [
+        "Growth"
+      ],
+      "basicProcess": [
+        "Growth"
+      ]
+    },
+    "status": "Draft",
+    "reference": [
+      {
+        "isReferenceDescription": true,
+        "title": "Modeling the growth of Listeria monocytogenes on cut cantaloupe, honeydew and watermelon",
+        "doi": "10.1016/j.fm.2013.08.001",
+        "publicationType": "JOUR",
+        "date": "2014",
+        "authorList": "Danyluk MD, Friedrich LM, Schaffner DW",
+        "journal": "Food Microbiology",
+        "volume": "38",
+        "status": "Published"
+      }
+    ]
+  },
+  "scope": {
+    "product": [
+      {
+        "name": "Fresh-cut melon (cantaloupe, honeydew, watermelon)",
+        "unit": "g"
+      }
+    ],
+    "hazard": [
+      {
+        "type": "Biological agent",
+        "name": "Listeria monocytogenes",
+        "unit": "log CFU/g"
+      }
+    ],
+    "generalComment": "Valid for 4-25 degC; no lag phase."
+  },
+  "dataBackground": {
+    "study": {
+      "title": "Growth of L. monocytogenes on cut melons at 4, 10, 15, 20 and 25 degC"
+    }
+  },
+  "modelMath": {
+    "parameter": [
+      {
+        "id": "temperature",
+        "classification": "INPUT",
+        "name": "Storage temperature",
+        "unit": "°C",
+        "dataType": "DOUBLE",
+        "description": "Storage temperature of the cut melon. Valid range of the model: 4-25 degC (temperatures of the experiments). Default 5 degC = the FDA limit discussed in section 3",
+        "value": "5"
+      },
+      {
+        "id": "storage_time",
+        "classification": "INPUT",
+        "name": "Storage time",
+        "unit": "d",
+        "dataType": "DOUBLE",
+        "description": "Storage time in days. Default 15 d = the example of the paper (ca. 4 log CFU/g increase at 5 degC)",
+        "value": "15"
+      },
+      {
+        "id": "b",
+        "classification": "CONSTANT",
+        "name": "Ratkowsky regression coefficient b",
+        "unit": "sqrt(log CFU/g/h)/°C",
+        "dataType": "DOUBLE",
+        "description": "Regression coefficient of the square-root model (section 3)",
+        "value": "0.0186"
+      },
+      {
+        "id": "T0",
+        "classification": "CONSTANT",
+        "name": "Theoretical minimum growth temperature T0",
+        "unit": "°C",
+        "dataType": "DOUBLE",
+        "description": "T0 of the square-root model; negative (paper: 0.0186*(T+0.5108))",
+        "value": "-0.5108"
+      },
+      {
+        "id": "growth_rate",
+        "classification": "OUTPUT",
+        "name": "Growth rate",
+        "unit": "log CFU/g/h",
+        "dataType": "DOUBLE",
+        "description": "Growth rate of L. monocytogenes on cut melon, (b*(T-T0))^2"
+      },
+      {
+        "id": "log_increase",
+        "classification": "OUTPUT",
+        "name": "Log increase",
+        "unit": "log CFU/g",
+        "dataType": "DOUBLE",
+        "description": "Predicted increase of the L. monocytogenes count after the storage time (no lag phase, fail-safe)"
+      }
+    ],
+    "qualityMeasures": [
+      {
+        "rsquared": 0.97
+      }
+    ],
+    "modelEquation": [
+      {
+        "name": "Square-root model",
+        "modelEquation": "sqrt(growth rate) = 0.0186*(T + 0.5108)"
+      }
+    ],
+    "fittingProcedure": "DMFit (Baranyi & Roberts) / linear regression; Ratkowsky square-root model fitted to the growth rates"
+  }
+}

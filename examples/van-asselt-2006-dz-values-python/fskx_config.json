@@ -1,0 +1,6 @@
+{
+  "mainScript": "model.py",
+  "visualizationScript": "visualization.py",
+  "readme": "README.txt",
+  "paper": null
+}

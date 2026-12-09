@@ -1,0 +1,472 @@
+{
+  "modelType": "genericModel",
+  "generalInformation": {
+    "name": "Salmonella growth model (temperature and pH), existing code",
+    "source": "Existing code",
+    "identifier": "Not stated (legacy code without publication)",
+    "author": [
+      {
+        "title": "Dr",
+        "familyName": "Doe",
+        "givenName": "Jane",
+        "email": "janedoe@gmail.com",
+        "telephone": "080 12345566",
+        "streetAddress": "Berliner Strasse 2",
+        "country": "Germany",
+        "region": "Berlin-Brandenburg",
+        "gender": "female",
+        "organization": "NYU"
+      }
+    ],
+    "creator": [
+      {
+        "title": "Dr.",
+        "familyName": "Smith",
+        "givenName": "John",
+        "email": "johnsmith@mail.com",
+        "telephone": "030 12345",
+        "streetAddress": "Nahmitzer Damm 40",
+        "country": "Germany",
+        "region": "Berlin-Brandenburg",
+        "organization": "BfR"
+      },
+      {
+        "title": "Mr.",
+        "familyName": "Clarke",
+        "givenName": "Jason",
+        "email": "clarke@mymail.com",
+        "telephone": "03301 1369158",
+        "streetAddress": "Mainstreet",
+        "country": "United States",
+        "region": "Brandenburg",
+        "organization": "BfR"
+      }
+    ],
+    "creationDate": [
+      2020,
+      10,
+      27
+    ],
+    "modificationDate": [
+      [
+        2021,
+        2,
+        12
+      ],
+      [
+        2023,
+        4,
+        14
+      ],
+      [
+        2025,
+        6,
+        11
+      ]
+    ],
+    "rights": "Not stated",
+    "availability": "false",
+    "format": ".fskx",
+    "reference": [
+      {
+        "isReferenceDescription": true,
+        "title": "Not stated (existing model code)",
+        "doi": "n/a"
+      }
+    ],
+    "language": "English",
+    "software": "Python",
+    "languageWrittenIn": "Python 3.12",
+    "modelCategory": {
+      "modelClass": "Generic model",
+      "modelClassComment": "example data",
+      "basicProcess": [
+        ""
+      ]
+    },
+    "status": "Curated",
+    "objective": "Example of harmonizing existing model code (Mode A): the numerical code is unchanged.",
+    "description": "Existing demo code harmonized for FSKX: growth rate = max growth rate x temperature effect (Ratkowsky-type) x pH effect (bell-shaped); exponential growth by odeint."
+  },
+  "scope": {
+    "product": [
+      {
+        "name": "Oranges",
+        "description": "orange color",
+        "unit": "Meal",
+        "method": [
+          "Organic production"
+        ],
+        "packaging": [
+          "Not packed (loose; open)"
+        ],
+        "treatment": [
+          "Juicing"
+        ],
+        "originCountry": "Italy",
+        "originArea": "Bologna",
+        "fisheriesArea": "Azores Grounds",
+        "productionDate": "2011-10-29",
+        "expiryDate": "2011-11-30"
+      }
+    ],
+    "hazard": [
+      {
+        "type": "Pesticide residues",
+        "name": "Thiabendazole",
+        "description": "powder",
+        "unit": "mg/kg",
+        "adverseEffect": "washing",
+        "sourceOfContamination": "spray",
+        "maximumResidueLimit": "0.01 mg/kg",
+        "noObservedAdverseAffectLevel": "10 mg",
+        "lowestObservedAdverseAffectLevel": "40 mg",
+        "acceptableOperatorsExposureLevel": "50 mg",
+        "acuteReferenceDose": "80 mg",
+        "acceptableDailyIntake": "20 mg"
+      }
+    ],
+    "populationGroup": [
+      {
+        "name": "human consumer, no age specification",
+        "targetPopulation": "seniors",
+        "populationDescription": [
+          "80% are considered susceptible to infection"
+        ],
+        "populationGender": "50% male ",
+        "bmi": [
+          "18.5 – 24.9"
+        ],
+        "specialDietGroups": [
+          "love cake"
+        ],
+        "region": [
+          "España"
+        ],
+        "country": [
+          "Spain"
+        ],
+        "populationRiskFactor": [
+          "low physical activity"
+        ],
+        "season": [
+          "spring"
+        ]
+      },
+      {
+        "name": "human consumer, adult",
+        "targetPopulation": "soldiers",
+        "populationDescription": [
+          "highly vaccinated"
+        ],
+        "populationGender": "90% male",
+        "bmi": [
+          "18.5 – 24.9"
+        ],
+        "specialDietGroups": [
+          "20% muslim"
+        ],
+        "region": [
+          "Mittelburgenland"
+        ],
+        "country": [
+          "Austria"
+        ],
+        "populationRiskFactor": [
+          "bullet to the head"
+        ],
+        "season": [
+          "summer"
+        ]
+      },
+      {
+        "name": "human consumer, men",
+        "targetPopulation": "millenials",
+        "populationDescription": [
+          "thy get sick all the time"
+        ],
+        "populationGender": "100% male",
+        "bmi": [
+          "18.5 – 24.9"
+        ],
+        "specialDietGroups": [
+          "30% vegetarians"
+        ],
+        "region": [
+          "Nottingham"
+        ],
+        "country": [
+          "United Kingdom"
+        ],
+        "populationRiskFactor": [
+          "vaping"
+        ],
+        "season": [
+          "winter"
+        ]
+      }
+    ],
+    "generalComment": "workshop example with fictitious data",
+    "temporalInformation": "1990 - 2000"
+  },
+  "dataBackground": {
+    "study": {
+      "identifier": "workshop_example_05132019",
+      "title": "FSK-Lab and Zenodo Knowledge Junction",
+      "description": "We show how to upload a fskx file from FSK-Web to Zenodo repository.",
+      "designType": "Trial and Error",
+      "assayMeasurementType": "It works or it doesn't",
+      "assayTechnologyType": "Anatomic-pathologic Tests",
+      "assayTechnologyPlatform": "Orbital Platform",
+      "accreditationProcedureForTheAssayTechnology": "ISO/IEC17025",
+      "protocolName": "Extraction Protocol Of FSK",
+      "protocolDescription": "The protocol is definitly not made up",
+      "protocolURI": "https://url-for-study-protocol-location.bfr.bund.de",
+      "protocolVersion": "version 1.0",
+      "protocolParametersName": "Parameter 1",
+      "protocolComponentsName": "windows pc",
+      "protocolComponentsType": "hardware"
+    },
+    "studySample": [
+      {
+        "sampleName": "Sample 1",
+        "protocolOfSampleCollection": "SampleID_1",
+        "samplingStrategy": "Convenient sampling",
+        "typeOfSamplingProgram": "Diet study",
+        "samplingMethod": "According to Reg 152/2009",
+        "samplingPlan": "Random sampling",
+        "samplingWeight": "description of the method employed to compute sampling weight (nonresponse-adjusted weight)",
+        "samplingSize": "10000.0",
+        "lotSizeUnit": "log10(CFU/25g)",
+        "samplingPoint": "Catering"
+      },
+      {
+        "sampleName": "Sample 2",
+        "protocolOfSampleCollection": "SampleID_2",
+        "samplingStrategy": "Selective sampling",
+        "typeOfSamplingProgram": "Monitoring",
+        "samplingMethod": "According to Reg 333/2007",
+        "samplingPlan": "Stratified sampling",
+        "samplingWeight": "description of the method employed to compute sampling weight (nonresponse-adjusted weight)",
+        "samplingSize": "1000.0",
+        "lotSizeUnit": "µL/kg",
+        "samplingPoint": "Air transport"
+      },
+      {
+        "sampleName": "Sample 3",
+        "protocolOfSampleCollection": "SampleID_3",
+        "samplingStrategy": "Census",
+        "typeOfSamplingProgram": "Control and eradication programmes",
+        "samplingMethod": "HACCP and owns check",
+        "samplingPlan": "Multi-stage random sampling",
+        "samplingWeight": "description of the method employed to compute sampling weight (nonresponse-adjusted weight)",
+        "samplingSize": "2000.0",
+        "lotSizeUnit": "µL/kg",
+        "samplingPoint": "Household"
+      }
+    ],
+    "dietaryAssessmentMethod": [
+      {
+        "collectionTool": "food diaries",
+        "numberOfNonConsecutiveOneDay": "5",
+        "softwareTool": "FoodWorks",
+        "numberOfFoodItems": [
+          "1"
+        ],
+        "recordTypes": [
+          "Mean of consumption"
+        ],
+        "foodDescriptors": [
+          "(Beet) Sugar"
+        ]
+      },
+      {
+        "collectionTool": "Other observational studies",
+        "numberOfNonConsecutiveOneDay": "10",
+        "softwareTool": "Nutritics",
+        "numberOfFoodItems": [
+          "1"
+        ],
+        "recordTypes": [
+          "Quantified and described as eaten"
+        ],
+        "foodDescriptors": [
+          "(Beet) Sugar"
+        ]
+      },
+      {
+        "collectionTool": "portion size measurement aids",
+        "numberOfNonConsecutiveOneDay": "20",
+        "softwareTool": "Purefood",
+        "numberOfFoodItems": [
+          "1"
+        ],
+        "recordTypes": [
+          "Recipes for self-made"
+        ],
+        "foodDescriptors": [
+          "(Beet) Sugar"
+        ]
+      }
+    ],
+    "laboratory": [
+      {
+        "accreditation": [
+          "Accredited"
+        ],
+        "name": "National High Magnetic Field Laboratory",
+        "country": "United States"
+      },
+      {
+        "accreditation": [
+          "Third party assessment"
+        ],
+        "name": "Everest Medical Laboratory",
+        "country": "India"
+      }
+    ],
+    "assay": [
+      {
+        "name": "Bradford protein assay",
+        "description": "spectroscopic analytical procedure used to measure the concentration of protein in a solution. It is subjective, i.e., dependent on the amino acid composition of the measured protein",
+        "detectionLimit": "30-300",
+        "quantificationLimit": "5000 - 8000",
+        "contaminationRange": "500-4000"
+      },
+      {
+        "name": "ELISA",
+        "description": "ELISA is a popular format of \"wet-lab\" type analytic biochemistry assay that uses a solid-phase enzyme immunoassay (EIA) to detect the presence of a substance, usually an antigen, in a liquid sample or wet sample.",
+        "contaminationRange": "200-800"
+      },
+      {
+        "name": "Plaque-Assay",
+        "description": "standard method used to determine virus concentration in terms of infectious dose. Viral plaque assays determine the number of plaque forming units (pfu) in a virus sample, which is one measure of virus quantity.",
+        "contaminationRange": "0,5 - 400"
+      }
+    ]
+  },
+  "modelMath": {
+    "parameter": [
+      {
+        "id": "initial_count",
+        "classification": "INPUT",
+        "name": "Initial bacterial count",
+        "unit": "CFU/ml",
+        "dataType": "INTEGER",
+        "description": "Initial count N0",
+        "value": "1000"
+      },
+      {
+        "id": "selected_temp",
+        "classification": "INPUT",
+        "name": "Selected temperature",
+        "unit": "°C",
+        "dataType": "DOUBLE",
+        "description": "Storage temperature of the simulated scenario",
+        "value": "37.0"
+      },
+      {
+        "id": "selected_pH",
+        "classification": "INPUT",
+        "name": "Selected pH",
+        "unit": "[]",
+        "dataType": "DOUBLE",
+        "description": "pH of the simulated scenario",
+        "value": "6.5"
+      },
+      {
+        "id": "optimal_temp",
+        "classification": "CONSTANT",
+        "name": "Optimal growth temperature",
+        "unit": "°C",
+        "dataType": "DOUBLE",
+        "description": "Model parameter of the original code (class attribute in __init__)",
+        "value": "37.0"
+      },
+      {
+        "id": "min_temp",
+        "classification": "CONSTANT",
+        "name": "Minimum growth temperature",
+        "unit": "°C",
+        "dataType": "DOUBLE",
+        "description": "Model parameter of the original code (class attribute in __init__)",
+        "value": "5.2"
+      },
+      {
+        "id": "max_temp",
+        "classification": "CONSTANT",
+        "name": "Maximum growth temperature",
+        "unit": "°C",
+        "dataType": "DOUBLE",
+        "description": "Model parameter of the original code (class attribute in __init__)",
+        "value": "46.2"
+      },
+      {
+        "id": "optimal_pH",
+        "classification": "CONSTANT",
+        "name": "Optimal pH",
+        "unit": "[]",
+        "dataType": "DOUBLE",
+        "description": "Model parameter of the original code (class attribute in __init__)",
+        "value": "7.0"
+      },
+      {
+        "id": "min_pH",
+        "classification": "CONSTANT",
+        "name": "Minimum pH",
+        "unit": "[]",
+        "dataType": "DOUBLE",
+        "description": "Model parameter of the original code (class attribute in __init__)",
+        "value": "3.8"
+      },
+      {
+        "id": "max_pH",
+        "classification": "CONSTANT",
+        "name": "Maximum pH",
+        "unit": "[]",
+        "dataType": "DOUBLE",
+        "description": "Model parameter of the original code (class attribute in __init__)",
+        "value": "9.5"
+      },
+      {
+        "id": "max_growth_rate",
+        "classification": "CONSTANT",
+        "name": "Maximum specific growth rate",
+        "unit": "1/h",
+        "dataType": "DOUBLE",
+        "description": "Model parameter of the original code (class attribute in __init__)",
+        "value": "0.8"
+      },
+      {
+        "id": "population",
+        "classification": "OUTPUT",
+        "name": "Population over time",
+        "unit": "CFU/ml",
+        "dataType": "VECTOROFNUMBERS",
+        "description": "Simulated bacterial count at the 100 time points (0-24 h)"
+      },
+      {
+        "id": "growth_rate",
+        "classification": "OUTPUT",
+        "name": "Growth rate",
+        "unit": "1/h",
+        "dataType": "DOUBLE",
+        "description": "Specific growth rate at the selected temperature and pH"
+      },
+      {
+        "id": "doubling_time",
+        "classification": "OUTPUT",
+        "name": "Doubling time",
+        "unit": "h",
+        "dataType": "DOUBLE",
+        "description": "ln(2) / growth rate (inf if no growth)"
+      }
+    ],
+    "modelEquation": [
+      {
+        "name": "Model code",
+        "modelEquation": "growth_rate = max_growth_rate * temp_effect(T) * pH_effect(pH); dN/dt = growth_rate * N"
+      }
+    ]
+  }
+}

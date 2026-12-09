@@ -1,0 +1,194 @@
+{
+  "modelType": "genericModel",
+  "generalInformation": {
+    "name": "Global thermal inactivation parameters (D/z-concept) for food pathogens",
+    "source": "van Asselt & Zwietering 2006, Int J Food Microbiol 107:73-82",
+    "identifier": "10.1016/j.ijfoodmicro.2005.08.014",
+    "description": "D/z-model of thermal inactivation with global log Dref and z-values (mean and upper 95% prediction level) for 20 pathogen/product cases (Table 1); log-linear inactivation log N = log N0 - t/D.",
+    "objective": "To determine global thermal inactivation parameters for various food pathogens from 4066 literature D-values, as a first estimate of the performance of a heating process.",
+    "author": [
+      {
+        "givenName": "Esther D.",
+        "familyName": "van Asselt",
+        "email": "marcel.zwietering@wur.nl",
+        "organization": "Wageningen University"
+      },
+      {
+        "givenName": "Marcel H.",
+        "familyName": "Zwietering",
+        "email": "marcel.zwietering@wur.nl",
+        "organization": "Wageningen University"
+      }
+    ],
+    "creator": [
+      {
+        "givenName": "Skill",
+        "familyName": "Test",
+        "email": "skilltest@example.org",
+        "organization": "FSKX skill end-to-end test"
+      }
+    ],
+    "creationDate": [
+      2005,
+      8,
+      7
+    ],
+    "modificationDate": [
+      [
+        2026,
+        12,
+        9
+      ]
+    ],
+    "rights": "(c) 2005 Elsevier B.V. All rights reserved.",
+    "availability": "true",
+    "language": "English",
+    "software": "Python",
+    "languageWrittenIn": "Python 3.12",
+    "format": ".fskx",
+    "modelCategory": {
+      "modelClass": "Predictive model",
+      "modelSubClass": [
+        "Inactivation"
+      ],
+      "basicProcess": [
+        "Inactivation"
+      ]
+    },
+    "status": "Draft",
+    "reference": [
+      {
+        "isReferenceDescription": true,
+        "title": "A systematic approach to determine global thermal inactivation parameters for various food pathogens",
+        "doi": "10.1016/j.ijfoodmicro.2005.08.014",
+        "publicationType": "JOUR",
+        "date": "2006",
+        "authorList": "van Asselt ED, Zwietering MH",
+        "journal": "International Journal of Food Microbiology",
+        "volume": "107",
+        "status": "Published"
+      }
+    ]
+  },
+  "scope": {
+    "product": [
+      {
+        "name": "Heat-treated foods (various products)",
+        "unit": "g"
+      }
+    ],
+    "hazard": [
+      {
+        "type": "Biological agent",
+        "name": "Various food pathogens (Table 1)",
+        "unit": "log10"
+      }
+    ],
+    "generalComment": "Global first estimate; ignores shoulders and strain/product effects except the product cases of Table 1."
+  },
+  "dataBackground": {
+    "study": {
+      "title": "Meta-analysis of 4066 literature D-values for 12 pathogen groups"
+    }
+  },
+  "modelMath": {
+    "parameter": [
+      {
+        "id": "organism",
+        "classification": "INPUT",
+        "name": "Micro-organism / case",
+        "unit": "[]",
+        "dataType": "STRING",
+        "description": "Which row of Table 1 to use. Allowed: Bacillus cereus; Bacillus cereus (heat resistant); Campylobacter spp.; Clostridium botulinum proteolytic types (ABF); Clostridium botulinum non-proteolytic types (BCEF); Clostridium botulinum proteolytic type G; Clostridium perfringens spores; Clostridium perfringens vegetative cells; Enterobacter sakazakii; Escherichia coli; Listeria monocytogenes (various); Listeria monocytogenes (salted 10%); Salmonella spp. (various); Salmonella spp. (chocolate); Staphylococcus aureus; Streptococcus pyogenes; Vibrio cholerae (crabmeat); Vibrio cholerae (peptone water); Vibrio parahaemolyticus / Vibrio vulnificus; Yersinia enterocolitica",
+        "value": "\"Listeria monocytogenes (various)\""
+      },
+      {
+        "id": "prediction_level",
+        "classification": "INPUT",
+        "name": "Prediction level of log Dref",
+        "unit": "[]",
+        "dataType": "STRING",
+        "description": "'mean' = mean log Dref, 'upper95' = upper 95% prediction level (conservative estimate recommended by the paper)",
+        "value": "\"upper95\""
+      },
+      {
+        "id": "temperature",
+        "classification": "INPUT",
+        "name": "Heating temperature",
+        "unit": "°C",
+        "dataType": "DOUBLE",
+        "description": "Process temperature T. The paper evaluates 40-140 degC (Fig. 1, section 3.3). Default 72 degC = pasteurisation (section 3.3)",
+        "value": "72"
+      },
+      {
+        "id": "time_min",
+        "classification": "INPUT",
+        "name": "Heating time",
+        "unit": "min",
+        "dataType": "DOUBLE",
+        "description": "Holding time t in minutes (>= 0). Default 0.25 min = 15 s pasteurisation (section 3.3)",
+        "value": "0.25"
+      },
+      {
+        "id": "table_file",
+        "classification": "CONSTANT",
+        "name": "Table 1 of the paper",
+        "unit": "[]",
+        "dataType": "FILE",
+        "description": "Bundled copy of Table 1 (Tref, z, mean log Dref, upper 95% PI of log Dref per micro-organism)",
+        "value": "\"table1.csv\""
+      },
+      {
+        "id": "tref",
+        "classification": "OUTPUT",
+        "name": "Reference temperature Tref",
+        "unit": "°C",
+        "dataType": "DOUBLE",
+        "description": "Tref of the selected case (Table 1)"
+      },
+      {
+        "id": "z_value",
+        "classification": "OUTPUT",
+        "name": "z-value",
+        "unit": "°C",
+        "dataType": "DOUBLE",
+        "description": "z of the selected case (Table 1): temperature increase that reduces D tenfold"
+      },
+      {
+        "id": "log_dref",
+        "classification": "OUTPUT",
+        "name": "log Dref",
+        "unit": "log min",
+        "dataType": "DOUBLE",
+        "description": "log10 D at Tref for the selected case and prediction level (Table 1)"
+      },
+      {
+        "id": "d_value",
+        "classification": "OUTPUT",
+        "name": "D-value at T",
+        "unit": "min",
+        "dataType": "DOUBLE",
+        "description": "Heating time for a 1-log reduction at temperature T, Eq. (2)"
+      },
+      {
+        "id": "log_reduction",
+        "classification": "OUTPUT",
+        "name": "Log reduction",
+        "unit": "log10",
+        "dataType": "DOUBLE",
+        "description": "Log10 reduction t / D after heating for t minutes at T (log-linear inactivation, Fig. 4)"
+      }
+    ],
+    "modelEquation": [
+      {
+        "name": "Equation (2)",
+        "modelEquation": "log D = log Dref - (T - Tref) / z"
+      },
+      {
+        "name": "Log-linear inactivation",
+        "modelEquation": "log N = log N0 - t / D"
+      }
+    ],
+    "fittingProcedure": "Linear regression of log D against temperature; upper 95% prediction level of log Dref (Eq. 5)"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "mainScript": "model.r",
+  "visualizationScript": "visualization.r",
+  "readme": "README.txt",
+  "paper": null
+}

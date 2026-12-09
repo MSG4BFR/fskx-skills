@@ -1,0 +1,3 @@
+# optional: pdf_tools.py (read the paper, render figure pages)
+pymupdf
+pypdf

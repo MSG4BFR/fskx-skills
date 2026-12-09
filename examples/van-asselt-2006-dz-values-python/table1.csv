@@ -1,0 +1,21 @@
+case,microorganism,product,tref_C,z_C,log_dref_mean,log_dref_pi95,sigma,n
+Bacillus cereus,Bacillus cereus,Various,120,12.8,-1.38,-0.28,0.56,465
+Bacillus cereus (heat resistant),Bacillus cereus (heat resistant),Oily products,120,12.1,0.53,1.54,0.48,19
+Campylobacter spp.,Campylobacter spp.,Various,70,12.3,-0.96,0.05,0.50,46
+Clostridium botulinum proteolytic types (ABF),Clostridium botulinum proteolytic types (ABF),Various,120,10.2,-0.78,-0.32,0.23,176
+Clostridium botulinum non-proteolytic types (BCEF),Clostridium botulinum non-proteolytic types (BCEF),Various,120,18.6,-1.47,-0.07,0.71,175
+Clostridium botulinum proteolytic type G,Clostridium botulinum proteolytic type G,Various,120,34.0,-0.60,-0.22,0.18,24
+Clostridium perfringens spores,Clostridium perfringens spores,Various,120,16.8,-0.52,0.43,0.48,64
+Clostridium perfringens vegetative cells,Clostridium perfringens vegetative cells,Various,70,10.3,-0.42,0.32,0.37,146
+Enterobacter sakazakii,Enterobacter sakazakii,Various,70,6.3,-1.51,-0.57,0.47,79
+Escherichia coli,Escherichia coli,Various,70,10.6,-0.67,0.54,0.62,382
+Listeria monocytogenes (various),Listeria monocytogenes,Various,70,7.0,-1.06,-0.28,0.40,940
+Listeria monocytogenes (salted 10%),Listeria monocytogenes,Salted (10%),70,9.2,0.18,0.78,0.29,27
+Salmonella spp. (various),Salmonella spp.,Various,70,9.1,-0.83,0.59,0.72,1141
+Salmonella spp. (chocolate),Salmonella spp.,Chocolate,70,20.4,2.65,3.04,0.19,20
+Staphylococcus aureus,Staphylococcus aureus,Various,70,8.8,-0.59,0.33,0.47,204
+Streptococcus pyogenes,Streptococcus pyogenes,Various,70,9.2,-1.45,-0.15,0.57,11
+Vibrio cholerae (crabmeat),Vibrio cholerae,Crabmeat,70,16.7,-0.25,0.34,0.19,5
+Vibrio cholerae (peptone water),Vibrio cholerae,Peptone water,70,21.8,-0.72,-0.48,0.05,4
+Vibrio parahaemolyticus / Vibrio vulnificus,"Vibrio parahaemolyticus, Vibrio vulnificus",Various,70,8.5,-2.24,-1.30,0.46,34
+Yersinia enterocolitica,Yersinia enterocolitica,Various,70,6.2,-1.80,-0.91,0.44,63

@@ -1,0 +1,445 @@
+{
+  "modelType": "genericModel",
+  "generalInformation": {
+    "name": "Microbial load in a pork mixture (Monte Carlo), existing code",
+    "source": "Existing code",
+    "identifier": "Not stated (legacy code without publication)",
+    "author": [
+      {
+        "title": "Dr",
+        "familyName": "Doe",
+        "givenName": "Jane",
+        "email": "janedoe@gmail.com",
+        "telephone": "080 12345566",
+        "streetAddress": "Berliner Strasse 2",
+        "country": "Germany",
+        "region": "Berlin-Brandenburg",
+        "gender": "female",
+        "organization": "NYU"
+      }
+    ],
+    "creator": [
+      {
+        "title": "Dr.",
+        "familyName": "Smith",
+        "givenName": "John",
+        "email": "johnsmith@mail.com",
+        "telephone": "030 12345",
+        "streetAddress": "Nahmitzer Damm 40",
+        "country": "Germany",
+        "region": "Berlin-Brandenburg",
+        "organization": "BfR"
+      },
+      {
+        "title": "Mr.",
+        "familyName": "Clarke",
+        "givenName": "Jason",
+        "email": "clarke@mymail.com",
+        "telephone": "03301 1369158",
+        "streetAddress": "Mainstreet",
+        "country": "United States",
+        "region": "Brandenburg",
+        "organization": "BfR"
+      }
+    ],
+    "creationDate": [
+      2020,
+      10,
+      27
+    ],
+    "modificationDate": [
+      [
+        2021,
+        2,
+        12
+      ],
+      [
+        2023,
+        4,
+        14
+      ],
+      [
+        2025,
+        6,
+        11
+      ]
+    ],
+    "rights": "Not stated",
+    "availability": "false",
+    "format": ".fskx",
+    "reference": [
+      {
+        "isReferenceDescription": true,
+        "title": "Not stated (existing model code)",
+        "doi": "n/a"
+      }
+    ],
+    "language": "English",
+    "software": "R",
+    "languageWrittenIn": "R 4.5",
+    "modelCategory": {
+      "modelClass": "Generic model",
+      "modelClassComment": "example data",
+      "basicProcess": [
+        ""
+      ]
+    },
+    "status": "Curated",
+    "objective": "Example of harmonizing existing R code (Mode A): the numerical code is unchanged.",
+    "description": "Existing R code harmonized for FSKX: Monte-Carlo simulation of the microbial load in a pork meat mixture and the prevalence above a target."
+  },
+  "scope": {
+    "product": [
+      {
+        "name": "Oranges",
+        "description": "orange color",
+        "unit": "Meal",
+        "method": [
+          "Organic production"
+        ],
+        "packaging": [
+          "Not packed (loose; open)"
+        ],
+        "treatment": [
+          "Juicing"
+        ],
+        "originCountry": "Italy",
+        "originArea": "Bologna",
+        "fisheriesArea": "Azores Grounds",
+        "productionDate": "2011-10-29",
+        "expiryDate": "2011-11-30"
+      }
+    ],
+    "hazard": [
+      {
+        "type": "Pesticide residues",
+        "name": "Thiabendazole",
+        "description": "powder",
+        "unit": "mg/kg",
+        "adverseEffect": "washing",
+        "sourceOfContamination": "spray",
+        "maximumResidueLimit": "0.01 mg/kg",
+        "noObservedAdverseAffectLevel": "10 mg",
+        "lowestObservedAdverseAffectLevel": "40 mg",
+        "acceptableOperatorsExposureLevel": "50 mg",
+        "acuteReferenceDose": "80 mg",
+        "acceptableDailyIntake": "20 mg"
+      }
+    ],
+    "populationGroup": [
+      {
+        "name": "human consumer, no age specification",
+        "targetPopulation": "seniors",
+        "populationDescription": [
+          "80% are considered susceptible to infection"
+        ],
+        "populationGender": "50% male ",
+        "bmi": [
+          "18.5 – 24.9"
+        ],
+        "specialDietGroups": [
+          "love cake"
+        ],
+        "region": [
+          "España"
+        ],
+        "country": [
+          "Spain"
+        ],
+        "populationRiskFactor": [
+          "low physical activity"
+        ],
+        "season": [
+          "spring"
+        ]
+      },
+      {
+        "name": "human consumer, adult",
+        "targetPopulation": "soldiers",
+        "populationDescription": [
+          "highly vaccinated"
+        ],
+        "populationGender": "90% male",
+        "bmi": [
+          "18.5 – 24.9"
+        ],
+        "specialDietGroups": [
+          "20% muslim"
+        ],
+        "region": [
+          "Mittelburgenland"
+        ],
+        "country": [
+          "Austria"
+        ],
+        "populationRiskFactor": [
+          "bullet to the head"
+        ],
+        "season": [
+          "summer"
+        ]
+      },
+      {
+        "name": "human consumer, men",
+        "targetPopulation": "millenials",
+        "populationDescription": [
+          "thy get sick all the time"
+        ],
+        "populationGender": "100% male",
+        "bmi": [
+          "18.5 – 24.9"
+        ],
+        "specialDietGroups": [
+          "30% vegetarians"
+        ],
+        "region": [
+          "Nottingham"
+        ],
+        "country": [
+          "United Kingdom"
+        ],
+        "populationRiskFactor": [
+          "vaping"
+        ],
+        "season": [
+          "winter"
+        ]
+      }
+    ],
+    "generalComment": "workshop example with fictitious data",
+    "temporalInformation": "1990 - 2000"
+  },
+  "dataBackground": {
+    "study": {
+      "identifier": "workshop_example_05132019",
+      "title": "FSK-Lab and Zenodo Knowledge Junction",
+      "description": "We show how to upload a fskx file from FSK-Web to Zenodo repository.",
+      "designType": "Trial and Error",
+      "assayMeasurementType": "It works or it doesn't",
+      "assayTechnologyType": "Anatomic-pathologic Tests",
+      "assayTechnologyPlatform": "Orbital Platform",
+      "accreditationProcedureForTheAssayTechnology": "ISO/IEC17025",
+      "protocolName": "Extraction Protocol Of FSK",
+      "protocolDescription": "The protocol is definitly not made up",
+      "protocolURI": "https://url-for-study-protocol-location.bfr.bund.de",
+      "protocolVersion": "version 1.0",
+      "protocolParametersName": "Parameter 1",
+      "protocolComponentsName": "windows pc",
+      "protocolComponentsType": "hardware"
+    },
+    "studySample": [
+      {
+        "sampleName": "Sample 1",
+        "protocolOfSampleCollection": "SampleID_1",
+        "samplingStrategy": "Convenient sampling",
+        "typeOfSamplingProgram": "Diet study",
+        "samplingMethod": "According to Reg 152/2009",
+        "samplingPlan": "Random sampling",
+        "samplingWeight": "description of the method employed to compute sampling weight (nonresponse-adjusted weight)",
+        "samplingSize": "10000.0",
+        "lotSizeUnit": "log10(CFU/25g)",
+        "samplingPoint": "Catering"
+      },
+      {
+        "sampleName": "Sample 2",
+        "protocolOfSampleCollection": "SampleID_2",
+        "samplingStrategy": "Selective sampling",
+        "typeOfSamplingProgram": "Monitoring",
+        "samplingMethod": "According to Reg 333/2007",
+        "samplingPlan": "Stratified sampling",
+        "samplingWeight": "description of the method employed to compute sampling weight (nonresponse-adjusted weight)",
+        "samplingSize": "1000.0",
+        "lotSizeUnit": "µL/kg",
+        "samplingPoint": "Air transport"
+      },
+      {
+        "sampleName": "Sample 3",
+        "protocolOfSampleCollection": "SampleID_3",
+        "samplingStrategy": "Census",
+        "typeOfSamplingProgram": "Control and eradication programmes",
+        "samplingMethod": "HACCP and owns check",
+        "samplingPlan": "Multi-stage random sampling",
+        "samplingWeight": "description of the method employed to compute sampling weight (nonresponse-adjusted weight)",
+        "samplingSize": "2000.0",
+        "lotSizeUnit": "µL/kg",
+        "samplingPoint": "Household"
+      }
+    ],
+    "dietaryAssessmentMethod": [
+      {
+        "collectionTool": "food diaries",
+        "numberOfNonConsecutiveOneDay": "5",
+        "softwareTool": "FoodWorks",
+        "numberOfFoodItems": [
+          "1"
+        ],
+        "recordTypes": [
+          "Mean of consumption"
+        ],
+        "foodDescriptors": [
+          "(Beet) Sugar"
+        ]
+      },
+      {
+        "collectionTool": "Other observational studies",
+        "numberOfNonConsecutiveOneDay": "10",
+        "softwareTool": "Nutritics",
+        "numberOfFoodItems": [
+          "1"
+        ],
+        "recordTypes": [
+          "Quantified and described as eaten"
+        ],
+        "foodDescriptors": [
+          "(Beet) Sugar"
+        ]
+      },
+      {
+        "collectionTool": "portion size measurement aids",
+        "numberOfNonConsecutiveOneDay": "20",
+        "softwareTool": "Purefood",
+        "numberOfFoodItems": [
+          "1"
+        ],
+        "recordTypes": [
+          "Recipes for self-made"
+        ],
+        "foodDescriptors": [
+          "(Beet) Sugar"
+        ]
+      }
+    ],
+    "laboratory": [
+      {
+        "accreditation": [
+          "Accredited"
+        ],
+        "name": "National High Magnetic Field Laboratory",
+        "country": "United States"
+      },
+      {
+        "accreditation": [
+          "Third party assessment"
+        ],
+        "name": "Everest Medical Laboratory",
+        "country": "India"
+      }
+    ],
+    "assay": [
+      {
+        "name": "Bradford protein assay",
+        "description": "spectroscopic analytical procedure used to measure the concentration of protein in a solution. It is subjective, i.e., dependent on the amino acid composition of the measured protein",
+        "detectionLimit": "30-300",
+        "quantificationLimit": "5000 - 8000",
+        "contaminationRange": "500-4000"
+      },
+      {
+        "name": "ELISA",
+        "description": "ELISA is a popular format of \"wet-lab\" type analytic biochemistry assay that uses a solid-phase enzyme immunoassay (EIA) to detect the presence of a substance, usually an antigen, in a liquid sample or wet sample.",
+        "contaminationRange": "200-800"
+      },
+      {
+        "name": "Plaque-Assay",
+        "description": "standard method used to determine virus concentration in terms of infectious dose. Viral plaque assays determine the number of plaque forming units (pfu) in a virus sample, which is one measure of virus quantity.",
+        "contaminationRange": "0,5 - 400"
+      }
+    ]
+  },
+  "modelMath": {
+    "parameter": [
+      {
+        "id": "iter",
+        "classification": "INPUT",
+        "name": "Number of iterations",
+        "unit": "[]",
+        "dataType": "INTEGER",
+        "description": "Parameter of the original code",
+        "value": "10000"
+      },
+      {
+        "id": "NPMmean",
+        "classification": "INPUT",
+        "name": "Mean of log microbial concentration in pork meat",
+        "unit": "log cfu/g",
+        "dataType": "DOUBLE",
+        "description": "Parameter of the original code",
+        "value": "-1.34"
+      },
+      {
+        "id": "NPMsd",
+        "classification": "INPUT",
+        "name": "SD of log microbial concentration in pork meat",
+        "unit": "log cfu/g",
+        "dataType": "DOUBLE",
+        "description": "Parameter of the original code",
+        "value": "0.16"
+      },
+      {
+        "id": "percPMmin",
+        "classification": "INPUT",
+        "name": "Minimum percentage of pork meat in the mixture",
+        "unit": "%",
+        "dataType": "DOUBLE",
+        "description": "Parameter of the original code",
+        "value": "65"
+      },
+      {
+        "id": "percPMmax",
+        "classification": "INPUT",
+        "name": "Maximum percentage of pork meat in the mixture",
+        "unit": "%",
+        "dataType": "DOUBLE",
+        "description": "Parameter of the original code",
+        "value": "80"
+      },
+      {
+        "id": "Wbatch",
+        "classification": "INPUT",
+        "name": "Total weight of the mixture",
+        "unit": "kg",
+        "dataType": "DOUBLE",
+        "description": "Parameter of the original code",
+        "value": "1000"
+      },
+      {
+        "id": "prevTarget",
+        "classification": "INPUT",
+        "name": "Target microbial load for the prevalence",
+        "unit": "cfu",
+        "dataType": "DOUBLE",
+        "description": "Parameter of the original code",
+        "value": "0"
+      },
+      {
+        "id": "Nmix",
+        "classification": "OUTPUT",
+        "name": "Microbial load in the mixture",
+        "unit": "cfu/mixture",
+        "dataType": "VECTOROFNUMBERS",
+        "description": "Simulated total load (iter values)"
+      },
+      {
+        "id": "NmixG",
+        "classification": "OUTPUT",
+        "name": "Microbial concentration",
+        "unit": "cfu/g",
+        "dataType": "VECTOROFNUMBERS",
+        "description": "Simulated concentration (iter values)"
+      },
+      {
+        "id": "p1",
+        "classification": "OUTPUT",
+        "name": "Prevalence",
+        "unit": "[]",
+        "dataType": "DOUBLE",
+        "description": "Probability that the load exceeds prevTarget"
+      }
+    ],
+    "modelEquation": [
+      {
+        "name": "Model code",
+        "modelEquation": "Nmix = 10^N(NPMmean, NPMsd) * U(percPMmin, percPMmax)/100 * Wbatch * 1000; p1 = 1 - ecdf(Nmix)(prevTarget)"
+      }
+    ]
+  }
+}

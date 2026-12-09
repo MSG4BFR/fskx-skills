@@ -1,0 +1,246 @@
+{
+  "modelType": "genericModel",
+  "generalInformation": {
+    "name": "Inactivation of Listeria monocytogenes by high hydrostatic pressure in Spanish chorizo sausage",
+    "source": "Rubio et al. 2018, Food Microbiology 69:18-24",
+    "identifier": "10.1016/j.fm.2017.07.012",
+    "description": "Second-order polynomial response-surface model (Eq. 3) predicting the logarithmic reduction log(N/N0) of L. monocytogenes in Spanish chorizo sausage after high hydrostatic pressure (HHP) treatment as a function of water activity, pressure and holding time at 18 C initial water temperature.",
+    "objective": "To model L. monocytogenes inactivation by HHP in chorizo sausage as a function of aw, pressure and time, to optimise HHP processing and meet the regulatory log-reduction targets.",
+    "author": [
+      {
+        "givenName": "Begona",
+        "familyName": "Rubio",
+        "email": "rubherbe@itacyl.es",
+        "organization": "Estacion Tecnologica de la Carne, ITACyL, Guijuelo, Spain"
+      },
+      {
+        "givenName": "Aricia",
+        "familyName": "Possas",
+        "email": "rubherbe@itacyl.es",
+        "organization": "Universidad de Cordoba, Spain"
+      },
+      {
+        "givenName": "Francisco",
+        "familyName": "Rincon",
+        "email": "rubherbe@itacyl.es",
+        "organization": "Universidad de Cordoba, Spain"
+      },
+      {
+        "givenName": "Rosa Maria",
+        "familyName": "Garcia-Gimeno",
+        "email": "rubherbe@itacyl.es",
+        "organization": "Universidad de Cordoba, Spain"
+      },
+      {
+        "givenName": "Beatriz",
+        "familyName": "Martinez",
+        "email": "rubherbe@itacyl.es",
+        "organization": "Estacion Tecnologica de la Carne, ITACyL, Guijuelo, Spain"
+      }
+    ],
+    "creator": [
+      {
+        "givenName": "Skill",
+        "familyName": "Test",
+        "email": "skilltest@example.org",
+        "organization": "FSKX skill end-to-end test"
+      }
+    ],
+    "creationDate": [
+      2017,
+      7,
+      17
+    ],
+    "modificationDate": [
+      [
+        2026,
+        12,
+        9
+      ]
+    ],
+    "rights": "(c) 2017 Elsevier Ltd. All rights reserved.",
+    "availability": "true",
+    "language": "English",
+    "software": "Python",
+    "languageWrittenIn": "Python 3.12",
+    "format": ".fskx",
+    "modelCategory": {
+      "modelClass": "Predictive model",
+      "modelSubClass": [
+        "Inactivation"
+      ],
+      "basicProcess": [
+        "Inactivation"
+      ]
+    },
+    "status": "Draft",
+    "reference": [
+      {
+        "isReferenceDescription": true,
+        "title": "Model for Listeria monocytogenes inactivation by high hydrostatic pressure processing in Spanish chorizo sausage",
+        "doi": "10.1016/j.fm.2017.07.012",
+        "publicationType": "JOUR",
+        "date": "2017",
+        "authorList": "Rubio B, Possas A, Rincon F, Garcia-Gimeno RM, Martinez B",
+        "journal": "Food Microbiology",
+        "volume": "69",
+        "status": "Published"
+      }
+    ]
+  },
+  "scope": {
+    "product": [
+      {
+        "name": "Spanish chorizo sausage",
+        "description": "Dry-fermented chorizo, 70% pork meat and 30% pork back fat, no nitrate/nitrite",
+        "unit": "g"
+      }
+    ],
+    "hazard": [
+      {
+        "type": "Biological agent",
+        "name": "Listeria monocytogenes",
+        "description": "Four-strain cocktail",
+        "unit": "log cfu/g"
+      }
+    ],
+    "generalComment": "Model valid only for aw 0.79-0.92, pressure 349-600 MPa, holding time 0-12.53 min (initial water temperature 18 C)."
+  },
+  "dataBackground": {
+    "study": {
+      "title": "Central composite design of aw, pressure and time on HHP inactivation of L. monocytogenes in chorizo",
+      "designType": "Central composite design, 16 trials in duplicate"
+    }
+  },
+  "modelMath": {
+    "parameter": [
+      {
+        "id": "water_activity",
+        "classification": "INPUT",
+        "name": "Water activity of the chorizo",
+        "unit": "[]",
+        "dataType": "DOUBLE",
+        "description": "Measured water activity aw of the sausage. Valid range of the model: 0.79-0.92 (Table 1). Default 0.86 = example of section 3.4 / Fig. 3",
+        "value": "0.86"
+      },
+      {
+        "id": "pressure",
+        "classification": "INPUT",
+        "name": "HHP treatment pressure",
+        "unit": "MPa",
+        "dataType": "DOUBLE",
+        "description": "Treatment pressure P. Valid range of the model: 349-600 MPa (Table 1). Default 550 MPa = example of section 3.4",
+        "value": "550"
+      },
+      {
+        "id": "hold_time",
+        "classification": "INPUT",
+        "name": "Pressure holding time",
+        "unit": "min",
+        "dataType": "DOUBLE",
+        "description": "Pressure-holding time t. Valid range of the model: 0-12.53 min (Table 1). Default 12.3 min = time needed for a 4-log reduction in the example of section 3.4",
+        "value": "12.3"
+      },
+      {
+        "id": "b0",
+        "classification": "CONSTANT",
+        "name": "Intercept (Eq. 3)",
+        "unit": "[]",
+        "dataType": "DOUBLE",
+        "description": "Fitted regression coefficient of Equation (3), as printed in the paper (rounded by the authors)",
+        "value": "-176.77051"
+      },
+      {
+        "id": "b_aw",
+        "classification": "CONSTANT",
+        "name": "Coefficient of aw (Eq. 3)",
+        "unit": "[]",
+        "dataType": "DOUBLE",
+        "description": "Fitted regression coefficient of Equation (3), as printed in the paper (rounded by the authors)",
+        "value": "394.94843"
+      },
+      {
+        "id": "b_aw2",
+        "classification": "CONSTANT",
+        "name": "Coefficient of aw^2 (Eq. 3)",
+        "unit": "[]",
+        "dataType": "DOUBLE",
+        "description": "Fitted regression coefficient of Equation (3), as printed in the paper (rounded by the authors)",
+        "value": "-237.76729"
+      },
+      {
+        "id": "b_P",
+        "classification": "CONSTANT",
+        "name": "Coefficient of P (Eq. 3)",
+        "unit": "[]",
+        "dataType": "DOUBLE",
+        "description": "Fitted regression coefficient of Equation (3), as printed in the paper (rounded by the authors)",
+        "value": "0.06104"
+      },
+      {
+        "id": "b_P2",
+        "classification": "CONSTANT",
+        "name": "Coefficient of P^2 (Eq. 3)",
+        "unit": "[]",
+        "dataType": "DOUBLE",
+        "description": "Fitted regression coefficient of Equation (3), as printed in the paper (rounded by the authors)",
+        "value": "-0.00007"
+      },
+      {
+        "id": "b_t",
+        "classification": "CONSTANT",
+        "name": "Coefficient of t (Eq. 3)",
+        "unit": "[]",
+        "dataType": "DOUBLE",
+        "description": "Fitted regression coefficient of Equation (3), as printed in the paper (rounded by the authors)",
+        "value": "0.5461"
+      },
+      {
+        "id": "b_t2",
+        "classification": "CONSTANT",
+        "name": "Coefficient of t^2 (Eq. 3)",
+        "unit": "[]",
+        "dataType": "DOUBLE",
+        "description": "Fitted regression coefficient of Equation (3), as printed in the paper (rounded by the authors)",
+        "value": "-0.02839"
+      },
+      {
+        "id": "b_Pt",
+        "classification": "CONSTANT",
+        "name": "Coefficient of P*t (Eq. 3)",
+        "unit": "[]",
+        "dataType": "DOUBLE",
+        "description": "Fitted regression coefficient of Equation (3), as printed in the paper (rounded by the authors)",
+        "value": "-0.00078"
+      },
+      {
+        "id": "log_reduction",
+        "classification": "OUTPUT",
+        "name": "log(N/N0)",
+        "unit": "log cfu/g",
+        "dataType": "DOUBLE",
+        "description": "Logarithmic change of the L. monocytogenes count after HHP, Eq. (3); negative values are inactivation"
+      },
+      {
+        "id": "log_cycles_inactivated",
+        "classification": "OUTPUT",
+        "name": "Log cycles inactivated",
+        "unit": "log cfu/g",
+        "dataType": "DOUBLE",
+        "description": "-log(N/N0): the number of log cycles by which the count is reduced"
+      }
+    ],
+    "qualityMeasures": [
+      {
+        "rsquared": 0.92
+      }
+    ],
+    "modelEquation": [
+      {
+        "name": "Equation (3)",
+        "modelEquation": "log(N/N0) = -176.77051 + 394.94843*aw - 237.76729*aw^2 + 0.06104*P - 0.00007*P^2 + 0.54610*t - 0.02839*t^2 - 0.00078*P*t"
+      }
+    ],
+    "fittingProcedure": "Response surface methodology, backward stepwise regression (STATISTICA 10); only terms with p < 0.05 retained"
+  }
+}

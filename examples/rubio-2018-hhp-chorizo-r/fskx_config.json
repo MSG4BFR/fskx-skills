@@ -1,0 +1,5 @@
+{
+  "mainScript": "model.r",
+  "visualizationScript": "visualization.r",
+  "paper": null
+}

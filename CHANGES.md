@@ -1,0 +1,37 @@
+# Changes
+
+## 2026-12-09 - robust version
+
+Base: the original `fskx-creation` / `scientific-paper-extraction` skills, merged with the additions
+found in the team lead's copy (design rules 1-3, `parameters.ttl` step, double-escaped STRING/FILE
+values, `ttl` media type, FSKXO files, README of the validator call), then tested against real papers
+(Rubio 2018 Python + R, Danyluk 2014, van Asselt 2006), the platform's own validators and the FSKX
+Execution Tool.
+
+### Bugs fixed in the first version
+| Area | Problem |
+|---|---|
+| `create_fskx.py` | `model.R` renamed to `model.r` but `fskx_config.json` not updated -> manifest listed missing files (V3); on macOS the rename guard failed (case-insensitive file system) |
+| `omex_functions.py` | lower-case classification (`input`) silently dropped from `sim.sedml`; numeric `value` crashed; default main script was `model.r` for Python models without config |
+| `omex_functions.py` | `model.sbml` lost the value of every STRING/FILE parameter (quotes broke the XML annotation) |
+| `omex_functions.py` | default archive was written into the working dir and packed into the next archive; a `temp` folder next to the archive was deleted; `.DS_Store`/`__pycache__` packed |
+| `omex_functions.py` | missing model script became a silent *empty* model |
+| `validate_fskx.py` V10 | only knew `name =`: R `k <- 1` hard-coded values passed; only the first of `a <- 1; b <- 2` found |
+| `language-config.md` | SED-ML language `x-python` (code and platform write `x-py`) |
+| `requirements.txt` | pinned `libsbml 5.20.2` / `libsedml 2.0.32`: no wheels for current Python; now the platform's pins |
+| `scientific-paper-extraction` | schema out of date (platform enforces the *relaxed* schema); skill allowed `INT`, lower-case classification and `YYYY-MM-DD` dates - all rejected by the schema; quality key `r2` (is `rsquared`); `--strict` rejected the skill's own `modelType`; the compact example violated the schema; calling the validator with one argument validated nothing |
+| harmonization example | visualization saved `plot.png` and closed the figure: the platform then overwrites it with a **blank** plot |
+
+### New
+- `preflight.py`, `run_fskx.py`, `pdf_tools.py`, `fskx_common.py`; `validate_fskx.py` V11-V18 (platform rules: `__main__`, sim.sedml sections, schema, FILE parameters, ...)
+- Paper-only mode (Mode B), number check against the paper, validity ranges, report to the user, PDF pitfalls (lost minus signs, rounded coefficients), plot layout rule (scenario box outside the axes)
+- `validate_metadata.py`: platform schema by default + FSKX rules + unknown-key warnings
+- 62 pytest tests, `platform_parity.py`, four worked examples
+
+### Existing code (Mode A) - added 2026-12-09
+- Same skill, not a sub-skill: only step 2 differs. New `references/existing-code.md` (minimal-edit list), `scan_code.py`, `compare_original.py` (runs the original and the archive side by side, same seed, compares the OUTPUT variables), preflight check *visualization reassigns an OUTPUT variable*.
+- Examples: `legacy-salmonella-growth-python` (class-based code with `__main__`), `legacy-possas-mixture-r` (stochastic R model); both MATCH their originals.
+
+### Open
+- `parameters.ttl` (team lead's addition) is kept as an optional step: the platform does not read it.
+- CAACS `validate_fskx` required `model.sbml`; relaxed in CAACS branch `optional-model-sbml` (commit ef0db11, not yet merged).
