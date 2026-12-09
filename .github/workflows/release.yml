@@ -38,8 +38,20 @@ jobs:
           name: dist
           path: dist/
 
-  publish:
+  # The check the repository ruleset requires (same name as in our other repos). It runs even when a test leg
+  # fails (a skipped required check would count as passed) and fails unless every leg succeeded.
+  verify:
     needs: test
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: All test legs must have passed
+        env:
+          RESULT: ${{ needs.test.result }}
+        run: test "$RESULT" = "success"
+
+  publish:
+    needs: verify
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
