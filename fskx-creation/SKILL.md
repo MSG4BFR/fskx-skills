@@ -50,11 +50,15 @@ Stop and ask the user (do not guess) at the points marked **ASK**.
 
 ## Step 0: Set up
 
-Paths: `<this-skill>` is the folder that contains this `SKILL.md`; `<spe>` is the sibling folder
-`scientific-paper-extraction` (same parent folder). All commands below use these two placeholders.
+Paths: `<this-skill>` is the folder that contains this `SKILL.md` (the skill's base directory). Everything
+the commands below need is inside it, **including the metadata validator and schema**: do not assume that
+`scientific-paper-extraction` is a sibling folder. Claude Desktop installs every skill in its own folder, so it
+can be anywhere. You never need its path: you call it through the Skill tool (Step 3).
 
 ```bash
-python3.12 -m venv .venv-fskx && source .venv-fskx/bin/activate     # Python 3.12 = the platform's version (3.10 - 3.13 work)
+# Use the newest of python3.13 / python3.12 / python3.11 that exists (`python3 --version`); the platform runs 3.12.
+# Python 3.11 - 3.13 work, 3.10 and older do not (the pinned pymetadata needs 3.11).
+python3 -m venv .venv-fskx && source .venv-fskx/bin/activate
 pip install -r <this-skill>/scripts/requirements.txt
 pip install -r <this-skill>/scripts/requirements-pdf.txt            # only to read PDFs
 ```
@@ -64,7 +68,7 @@ environment: `run_fskx.py` runs Python models with this interpreter. For R model
 `Rscript` (or Docker, see Step 7).
 
 If `pip install` fails on `python_libsbml`/`python_libsedml`, the Python version is too new or too
-old for the pinned wheels: use Python 3.12 (the version the platform itself uses).
+old for the pinned wheels: use Python 3.12 (the version the platform itself uses; conda: `conda create -n fskx python=3.12`).
 
 ## Step 1: Read the inputs
 
@@ -183,10 +187,11 @@ paper following the rules above (Rules 1-3 apply in full).
 ## Step 3: Extract metadata from the paper
 
 **Use the `scientific-paper-extraction` skill** (Skill tool: `scientific-paper-extraction`, or its
-installed qualified name). If that tool is not available, read `<spe>/SKILL.md` and follow it - it
-lives next to this skill. Do not write `metaData.json` from memory: the schema has many
-non-obvious requirements (`value` must be a string, `creationDate` a `[y, m, d]` array, units
-mandatory, ...) that `<spe>` documents and validates.
+installed qualified name, e.g. `<plugin>:scientific-paper-extraction`). If it is not listed, look for its folder
+(`find ~ -type d -name scientific-paper-extraction -path '*skills*' 2>/dev/null`) and read its `SKILL.md`; if it
+is not installed at all, tell the user to install both skills from the platform's Skills page and stop.
+Do not write `metaData.json` from memory: the schema has many non-obvious requirements (`value` must be a
+string, `creationDate` a `[y, m, d]` array, units mandatory, ...) that the skill documents and validates.
 
 Give it the parameter list you derived in Step 2 (id, classification, unit, dataType, value). The
 metadata must say the same as the code:
@@ -200,7 +205,7 @@ metadata must say the same as the code:
 Validate (works with one or two arguments; checks the schema the platform enforces plus FSKX rules):
 
 ```bash
-python <spe>/scripts/validate_metadata.py metaData.json
+python <this-skill>/scripts/validate_metadata.py metaData.json
 ```
 
 ## Step 4: Assemble the working directory
@@ -250,7 +255,7 @@ python <this-skill>/scripts/create_fskx.py --local_dir <working_dir> --output <n
 | `no OUTPUT parameter` | declare the results as OUTPUT parameters in `metaData.json` |
 | `parameter X has no value` | add `value` (string) to the INPUT/CONSTANT |
 | `names the file ... not in the working directory` | add the data file or fix the name |
-| `schema: ...` | fix `metaData.json` as stated (see `<spe>`) |
+| `schema: ...` | fix `metaData.json` as stated (see the `scientific-paper-extraction` skill) |
 | FIXED lines | mechanical repairs (upper-case classification, `INT`→`INTEGER`, numeric value→string, quoting) - read them |
 
 ## Step 7: Verify

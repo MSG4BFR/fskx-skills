@@ -8,7 +8,7 @@ archive for FSK-Lab / the FSKX platform.
 | [`fskx-creation`](fskx-creation/SKILL.md) | Paper (+ code, R or Python) → harmonized model, visualization, `metaData.json`, packaging, validation, headless test run → `.fskx` |
 | [`scientific-paper-extraction`](scientific-paper-extraction/SKILL.md) | Paper → `metaData.json` (Generic Model Metadata Schema 1.04) that passes the platform's validation |
 
-`fskx-creation` calls `scientific-paper-extraction`; keep the two folders next to each other.
+`fskx-creation` calls `scientific-paper-extraction` through the Skill tool, so install both; where they are installed does not matter (Claude Desktop puts every skill in its own folder). Each skill carries the few files it needs from the other (schema, `validate_metadata.py`, `pdf_tools.py`); a test keeps the copies identical.
 
 ## Install
 
