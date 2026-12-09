@@ -736,6 +736,7 @@ def test_blank_secondary_figure_and_identical_files_are_reported(tmp_path):
 
 def test_r_own_device_hint(tmp_path):
     d = r_dir(tmp_path)
-    (d / "visualization.r").write_text('png("fig02_x.png")\nplot(1:3)\ndev.off()\nplot(1:3)\n')
+    # the fixture's file is visualization.R: use exactly that name (macOS is case-insensitive, Linux is not)
+    (d / "visualization.R").write_text('png("fig02_x.png")\nplot(1:3)\ndev.off()\nplot(1:3)\n')
     rc, txt = run("preflight.py", "--local_dir", d)
-    assert "writes no plot.png" in txt.replace("will write no plot.png", "writes no plot.png") or "no plot.png at all" in txt, txt
+    assert "will write no plot.png at all" in txt and "draw the main figure last" in txt, txt
