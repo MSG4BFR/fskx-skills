@@ -78,7 +78,7 @@ def normalize_r_scripts(directory):
         if fp.name.startswith(".") or "__pycache__" in fp.parts:
             continue
         try:
-            content = fp.read_text(encoding="utf-8", newline="")
+            content = fp.read_bytes().decode("utf-8")  # bytes: no newline translation (Path.read_text(newline=) is 3.13+ only)
         except UnicodeDecodeError:
             continue
         new_content = content
@@ -87,7 +87,7 @@ def normalize_r_scripts(directory):
         if fp.suffix.lower() in LINE_ENDING_SUFFIXES:
             new_content = new_content.replace("\r\n", "\n").replace("\r", "\n")
         if new_content != content:
-            fp.write_text(new_content, encoding="utf-8", newline="")
+            fp.write_bytes(new_content.encode("utf-8"))
     return mapping
 
 

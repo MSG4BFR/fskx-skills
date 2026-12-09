@@ -16,18 +16,24 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.12", "3.13"]   # the versions the README promises
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: ${{ matrix.python-version }}
       - name: Install
         run: pip install -r fskx-creation/scripts/requirements.txt pytest numpy matplotlib scipy pandas pypdf pymupdf
       - name: "Test (R models are skipped: no R in this job)"
         run: pytest tests -q
       - name: Build packages
+        if: matrix.python-version == '3.12'
         run: python tools/build_dist.py --out dist
       - uses: actions/upload-artifact@v4
+        if: matrix.python-version == '3.12'
         with:
           name: dist
           path: dist/
