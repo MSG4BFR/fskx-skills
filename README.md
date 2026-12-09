@@ -45,7 +45,7 @@ and what could not be verified.
 What a finished archive has been through: preflight → `create_fskx.py` → `validate_fskx.py`
 (V1-V18, including the platform's own rules) → `run_fskx.py` (headless run like the platform's,
 with a second scenario) → a look at the plot. Design rules (only genuine scenario values are INPUT,
-per-case tables as bundled CSV, plot reproduces a paper figure, numbers reproduced) are in
+per-case tables as bundled CSV, the visualization reproduces as many of the paper's figures as the model can draw - one image file each, numbers reproduced) are in
 [`fskx-creation/SKILL.md`](fskx-creation/SKILL.md), step 2b.
 
 ## Scripts (`fskx-creation/scripts`)

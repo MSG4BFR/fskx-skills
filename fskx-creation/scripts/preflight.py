@@ -218,6 +218,71 @@ def _module_stores(tree):
     return names
 
 
+IMAGE_SUFFIXES = (".png", ".svg", ".pdf", ".jpg", ".jpeg", ".gif", ".webp", ".bmp")
+
+
+def _is_name(node, *names):
+    return isinstance(node, ast.Name) and node.id in names
+
+
+def _const_str(node):
+    return node.value if isinstance(node, ast.Constant) and isinstance(node.value, str) else None
+
+
+def _check_python_figures(tree, path, rep):
+    """Rule 3 (SKILL.md): one Figure per paper figure, each saved as figNN_*.png with fig.savefig(); the main
+    figure drawn last and left open (the platform saves it as plot.png after the script)."""
+    created = saved = 0
+    for node in ast.walk(tree):
+        if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)):
+            continue
+        attr, recv = node.func.attr, node.func.value
+        pyplot = _is_name(recv, "plt", "pyplot")
+        if pyplot and attr in ("subplots", "figure"):
+            created += 1
+        if pyplot and attr == "close":
+            arg = node.args[0] if node.args else None
+            if arg is None or _const_str(arg) == "all":
+                rep.error("%s: plt.close(%s) - the platform saves the open figure AFTER this script; with every "
+                          "figure closed plot.png is BLANK. Close one specific figure, plt.close(fig), and leave the "
+                          "main figure (drawn last) open." % (path.name, "" if arg is None else "'all'"))
+        if attr == "savefig":
+            saved += 1
+            arg = node.args[0] if node.args else None
+            name = _const_str(arg) if arg is not None else None
+            if name is None and arg is None:
+                for kw in node.keywords:
+                    if kw.arg in ("fname",):
+                        name = _const_str(kw.value)
+            if pyplot:
+                if name == "plot.png":
+                    rep.warn("%s: plt.savefig('plot.png') is not needed (the platform saves the open figure as "
+                             "plot.png) and with a closed figure it gives a blank plot; remove it" % path.name)
+                else:
+                    rep.warn("%s: plt.savefig(%r) - the platform DELETES lines containing plt.savefig(; to keep "
+                             "this file use the Figure method: fig.savefig(%r, ...) (Rule 3)"
+                             % (path.name, name or "...", name or "figNN_name.png"))
+            elif name is not None:
+                if name.startswith(("/", "\\")) or re.match(r"^[A-Za-z]:", name) or ".." in name.replace("\\", "/").split("/"):
+                    rep.error("%s: savefig(%r) - write image files by bare file name into the working directory "
+                              "(no absolute paths, no '..')" % (path.name, name))
+                elif not name.lower().endswith(IMAGE_SUFFIXES):
+                    rep.warn("%s: savefig(%r) has no image extension (%s): the Execution Tool shows only image "
+                             "files" % (path.name, name, "/".join(IMAGE_SUFFIXES[:4])))
+                elif name == "plot.png":
+                    rep.warn("%s: fig.savefig('plot.png') - the platform writes plot.png itself from the open "
+                             "figure and overwrites yours; use a name like fig01_<slug>.png" % path.name)
+    if created == 1:
+        rep.warn("%s draws ONE figure. Rule 3: reproduce every figure of the paper that the model can draw (one "
+                 "fig.savefig('figNN_*.png') each, the main figure last and open) or say in the report why only one "
+                 "(ignore this in Mode A / if the paper has no other reproducible figure)" % path.name)
+    elif created > 1 and saved == 0:
+        rep.warn("%s draws %d figures but saves none with fig.savefig('figNN_*.png'): give each paper figure its own "
+                 "named file (Rule 3); the Execution Tool also captures unnamed figures, the platform only the last "
+                 "open one" % (path.name, created))
+
+
+
 def check_python(path, role, meta_ids, rep, declared):
     src = path.read_text(encoding="utf-8", errors="replace")
     try:
@@ -237,23 +302,10 @@ def check_python(path, role, meta_ids, rep, declared):
                     rep.error(msg)
                 else:
                     rep.warn(msg)
-    # visualization: the platform saves the open figure itself as plot.png at the end
+    # visualization: several figures, each saved with the Figure method; the platform saves the *open* figure
+    # itself as plot.png after the script (and deletes plt.savefig(...) lines, it only matches that text)
     if role == "visualization":
-        for node in ast.walk(tree):
-            if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
-                attr = node.func.attr
-                if attr == "close" and isinstance(node.func.value, ast.Name) and node.func.value.id in ("plt", "fig", "pyplot"):
-                    rep.error("%s: %s.close() - the platform saves the open figure AFTER this script; a closed "
-                              "figure gives a BLANK plot.png. Remove close() and leave the figure open." % (path.name, node.func.value.id))
-                if attr == "savefig":
-                    arg = node.args[0] if node.args else None
-                    name = arg.value if isinstance(arg, ast.Constant) and isinstance(arg.value, str) else ""
-                    if name == "plot.png":
-                        rep.warn("%s: savefig('plot.png') is not needed (the platform does it) and combined with "
-                                 "plt.close() gives a blank plot; remove it" % path.name)
-                    else:
-                        rep.warn("%s: savefig(%r) - the platform removes savefig calls (the figure is saved as "
-                                 "plot.png anyway); delete it" % (path.name, name or "..."))
+        _check_python_figures(tree, path, rep)
     # interactive calls make a headless run hang or fail
     for node in ast.walk(tree):
         if isinstance(node, ast.Call):
@@ -294,8 +346,10 @@ def check_r(path, role, rep, declared):
             if pkg not in R_BASE_PACKAGES and pkg.lower() not in decl:
                 rep.warn("%s uses R package '%s' but packages.json does not list it" % (path.name, pkg))
     if role == "visualization" and re.search(r"\b(png|pdf|jpeg|svg|ggsave)\(", src):
-        rep.warn("%s opens its own graphics device / ggsave: the platform then does not wrap the script in "
-                 "png('plot.png'); the figure lands wherever you save it. Prefer drawing to the default device." % path.name)
+        rep.warn("%s opens its own graphics device / ggsave: the platform wraps only scripts WITHOUT such a call in "
+                 "png('plot.png'), so it will write no plot.png at all (the files you save still exist and the "
+                 "Execution Tool shows them). Prefer the default device: every print(p)/plot() is one more figure "
+                 "there, and the platform keeps the LAST one as plot.png - draw the main figure last." % path.name)
     if re.search(r"^\s*(readline|readLines\(\s*\"stdin\"|scan\(\s*file\s*=\s*\"stdin\")", src, re.M):
         rep.error("%s: reads from stdin - a headless run would block" % path.name)
     top = set(C.top_level_assignments(src, "r"))

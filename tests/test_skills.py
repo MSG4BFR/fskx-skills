@@ -95,7 +95,7 @@ def test_python_pipeline(tmp_path):
     rc, txt = run("run_fskx.py", out, "--quiet")
     assert rc == 0, txt
     assert "OUTPUT result" in txt and "50" in txt and "RESULT: OK" in txt
-    assert "plot produced: yes" in txt
+    assert "plot.png (what the platform shows): yes" in txt
 
 
 def test_run_scenario_override(tmp_path):
@@ -373,7 +373,7 @@ def test_r_run(tmp_path):
     assert rc == 0, txt
     args = ["--quiet"] + (["--r-docker", R_DOCKER] if R_DOCKER and not shutil.which("Rscript") else [])
     rc, txt = run("run_fskx.py", out, *args)
-    assert rc == 0 and "OUTPUT result" in txt and "plot produced: yes" in txt, txt
+    assert rc == 0 and "OUTPUT result" in txt and "plot.png (what the platform shows): yes" in txt, txt
 
 
 # ---------------------------------------------------------------------------
@@ -495,7 +495,9 @@ def test_examples(tmp_path, ex):
         pytest.skip("R model, no Rscript / FSKX_TEST_R_DOCKER")
     args = ["--quiet"] + (["--r-docker", R_DOCKER] if is_r and R_DOCKER and not shutil.which("Rscript") else [])
     rc, txt = run("run_fskx.py", out, *args)
-    assert rc == 0 and "plot produced: yes" in txt, txt
+    assert rc == 0 and "plot.png (what the platform shows): yes" in txt, txt
+    if work.name.startswith("van-asselt"):      # Rule 3: Figs. 1, 2, 3, 4, 6 (Fig. 5 shows unpublished data)
+        assert "figure files written by the script: 5" in txt, txt
 
 
 # ---------------------------------------------------------------------------
@@ -642,3 +644,99 @@ def test_extraction_skill_alone_runs_its_scripts(tmp_path):
     r = subprocess.run([sys.executable, str(alone / "scripts" / "validate_metadata.py"),
                         str(alone / "references" / "example-metadata-full.json")], capture_output=True, text=True)
     assert r.returncode == 0 and "VALID" in (r.stdout + r.stderr), r.stdout + r.stderr
+
+
+# ---------------------------------------------------------------------------
+# several figures (Rule 3): one file per paper figure, the main figure last and open
+# ---------------------------------------------------------------------------
+MULTI_VIZ = (
+    "import matplotlib.pyplot as plt\n"
+    "fig2, ax = plt.subplots()\nax.plot([0, temp], [0, k])\n"
+    "fig2.savefig('fig02_second.png', dpi=80)\nplt.close(fig2)\n"
+    "fig1, ax = plt.subplots()\nax.plot([0, temp], [0, result])\n"
+    "fig1.savefig('fig01_main.png', dpi=80)\n")
+
+
+def test_several_figures_pass_preflight_and_run(tmp_path):
+    d = py_dir(tmp_path, viz=MULTI_VIZ)
+    rc, txt = run("preflight.py", "--local_dir", d)
+    assert rc == 0 and "0 warning" in txt, txt
+    rc, txt, out = build(d)
+    assert rc == 0, txt
+    rc, txt = run("run_fskx.py", out, "--quiet", "--keep", tmp_path / "kept")
+    assert rc == 0 and "RESULT: OK" in txt, txt
+    assert "plot.png (what the platform shows): yes" in txt
+    assert "figure files written by the script: 2: fig01_main.png, fig02_second.png" in txt, txt
+    assert "BLANK" not in txt and "identical" not in txt
+    # the platform's plot.png is the MAIN figure (drawn last, left open), not blank
+    assert (tmp_path / "kept" / "run" / "plot.png").stat().st_size > 1000
+
+
+def test_plt_savefig_with_a_name_is_deleted_by_the_platform_fig_savefig_survives(tmp_path):
+    viz = ("import matplotlib.pyplot as plt\nfig, ax = plt.subplots()\nax.plot([0, temp], [0, result])\n"
+           "plt.savefig('lost.png')\nfig.savefig('kept.png')\n")
+    d = py_dir(tmp_path, viz=viz)
+    rc, txt = run("preflight.py", "--local_dir", d)
+    assert "plt.savefig('lost.png')" in txt and "DELETES" in txt and "fig.savefig('lost.png'" in txt, txt
+    out = tmp_path / "m.fskx"
+    run("create_fskx.py", "--local_dir", d, "--output", out, "--skip-preflight")
+    rc, txt = run("run_fskx.py", out, "--quiet")
+    assert rc == 0 and "kept.png" in txt and "lost.png" not in txt.replace("plt.savefig('lost.png')", ""), txt
+
+
+@pytest.mark.parametrize("close_call", ["plt.close()", "plt.close('all')", 'plt.close("all")'])
+def test_closing_everything_is_an_error_and_gives_a_blank_plot(tmp_path, close_call):
+    viz = ("import matplotlib.pyplot as plt\nfig, ax = plt.subplots()\nax.plot([0, temp], [0, result])\n"
+           "fig.savefig('fig01_a.png')\n%s\n" % close_call)
+    d = py_dir(tmp_path, viz=viz)
+    rc, txt = run("preflight.py", "--local_dir", d)
+    assert rc == 1 and "BLANK" in txt and "plt.close(fig)" in txt, txt
+    out = tmp_path / "m.fskx"
+    run("create_fskx.py", "--local_dir", d, "--output", out, "--skip-preflight")
+    rc, txt = run("run_fskx.py", out, "--quiet")
+    assert rc == 1 and "BLANK image" in txt, txt
+
+
+def test_closing_one_specific_figure_is_fine(tmp_path):
+    rc, txt = run("preflight.py", "--local_dir", py_dir(tmp_path, viz=MULTI_VIZ))
+    assert "plt.close(fig2)" not in txt and rc == 0
+
+
+@pytest.mark.parametrize("name,needle", [("/tmp/x.png", "bare file name"), ("../x.png", "bare file name"),
+                                         ("C:/x.png", "bare file name")])
+def test_savefig_must_write_into_the_working_directory(tmp_path, name, needle):
+    viz = ("import matplotlib.pyplot as plt\nfig, ax = plt.subplots()\nax.plot([0, temp], [0, result])\n"
+           "fig.savefig(%r)\n" % name)
+    rc, txt = run("preflight.py", "--local_dir", py_dir(tmp_path, viz=viz))
+    assert rc == 1 and needle in txt, txt
+
+
+def test_one_figure_hint_and_unsaved_figures_hint(tmp_path):
+    one = "import matplotlib.pyplot as plt\nfig, ax = plt.subplots()\nax.plot([0, temp], [0, result])\n"
+    rc, txt = run("preflight.py", "--local_dir", py_dir(tmp_path, viz=one))
+    assert rc == 0 and "draws ONE figure" in txt and "Rule 3" in txt, txt
+    two = one + "fig2, ax2 = plt.subplots()\nax2.plot([0, 1], [0, 1])\n"
+    d = tmp_path / "second"
+    d.mkdir()
+    rc, txt = run("preflight.py", "--local_dir", py_dir(d, viz=two))
+    assert rc == 0 and "draws 2 figures but saves none" in txt, txt
+
+
+def test_blank_secondary_figure_and_identical_files_are_reported(tmp_path):
+    viz = ("import matplotlib.pyplot as plt\n"
+           "fig2 = plt.figure()\nfig2.savefig('fig02_empty.png')\nplt.close(fig2)\n"      # nothing drawn: blank
+           "fig1, ax = plt.subplots()\nax.plot([0, temp], [0, result])\n"
+           "fig1.savefig('fig01_a.png')\nfig1.savefig('fig03_same.png')\n")               # same figure twice
+    d = py_dir(tmp_path, viz=viz)
+    out = tmp_path / "m.fskx"
+    run("create_fskx.py", "--local_dir", d, "--output", out, "--skip-preflight")
+    rc, txt = run("run_fskx.py", out, "--quiet")
+    assert rc == 1 and "BLANK image(s): fig02_empty.png" in txt and "identical files" in txt, txt
+
+
+def test_r_own_device_hint(tmp_path):
+    d = r_dir(tmp_path)
+    # the fixture's file is visualization.R: use exactly that name (macOS is case-insensitive, Linux is not)
+    (d / "visualization.R").write_text('png("fig02_x.png")\nplot(1:3)\ndev.off()\nplot(1:3)\n')
+    rc, txt = run("preflight.py", "--local_dir", d)
+    assert "will write no plot.png at all" in txt and "draw the main figure last" in txt, txt
