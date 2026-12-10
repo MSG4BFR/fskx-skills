@@ -32,6 +32,8 @@ FIXED_TIME = (2020, 1, 1, 0, 0, 0)
 PLUGIN_NAME = "fskx-creation-plugin"                   # kebab-case: Claude Desktop shows it, the file is <name>.plugin
 PLUGIN_AUTHOR = "MSG4BFR"
 PLUGIN_README = ROOT / "tools" / "plugin-README.md"
+LICENSE = ROOT / "LICENSE"                              # goes into every skill folder of the packages
+LICENSE_ID = "EPL-2.0"
 
 
 def frontmatter(skill_md: Path) -> dict:
@@ -83,6 +85,7 @@ def build_one(folder: Path, out_dir: Path) -> Path:
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as z:
         for arcname, path in _entries(folder):
             _write(z, arcname, path.read_bytes(), bool(path.stat().st_mode & 0o111))
+        _write(z, f"{folder.name}/LICENSE", LICENSE.read_bytes())
     return target
 
 
@@ -92,7 +95,7 @@ def build_plugin(folders, version: str, out_dir: Path) -> dict:
     description = ("Skills that create FSKX files (food safety models for the FSKX platform and FSK-Lab) from a "
                    "scientific paper and optional model code: %s." % ", ".join(names))
     manifest = {"name": PLUGIN_NAME, "version": version, "description": description,
-                "author": {"name": PLUGIN_AUTHOR}}
+                "author": {"name": PLUGIN_AUTHOR}, "license": LICENSE_ID}
     target = out_dir / f"{PLUGIN_NAME}.plugin"
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as z:
         _write(z, ".claude-plugin/plugin.json", (json.dumps(manifest, indent=2, ensure_ascii=False) + "\n").encode("utf-8"))
@@ -100,6 +103,8 @@ def build_plugin(folders, version: str, out_dir: Path) -> dict:
         for folder in folders:
             for arcname, path in _entries(folder):
                 _write(z, "skills/" + arcname, path.read_bytes(), bool(path.stat().st_mode & 0o111))
+            # inside the skill folder: the GUI's publish check allows nothing new at the root of the plugin
+            _write(z, f"skills/{folder.name}/LICENSE", LICENSE.read_bytes())
     data = target.read_bytes()
     return {"name": PLUGIN_NAME, "file": target.name, "description": description, "version": version,
             "skills": names, "sizeBytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}

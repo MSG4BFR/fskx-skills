@@ -95,3 +95,8 @@ plus `index.json` (name, description, size, sha256, commit) with `tools/build_di
 rolling release `latest`. The FSKX platform's Skills page lets a curator publish exactly these files, so **adding a
 skill means adding a folder** whose `SKILL.md` frontmatter `name` equals the folder name. Protect `main` (pull
 request + review): what lands there is what curators are offered to publish.
+
+## License
+
+[Eclipse Public License 2.0](LICENSE) (`EPL-2.0`). The downloadable packages contain the license text. The papers the
+examples are based on are not part of this repository and keep their own rights.
