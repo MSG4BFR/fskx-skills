@@ -10,8 +10,8 @@
 | **identifier** | DOI, supplementary materials | Use DOI as identifier if available |
 | **description** | Abstract, introduction | Detailed description of what the model does |
 | **objective** | Abstract, introduction, end of intro | Study aims, research objectives |
-| **author** | Author list (first page) | Extract name, email, affiliation |
-| **creator** | Person filling out this form | Usually the same as current user |
+| **author** | Author list (first page) | Extract name, affiliation, and `email` only if printed (omit otherwise) |
+| **creator** | Person filling out this form | The user you work for, with their own `email` (SKILL.md, Step 4) |
 | **creationDate** | Publication date | Date paper was published - use [year, month, day] array |
 | **modificationDate** | Revision dates | Array of date arrays for multiple revisions |
 | **rights** | License section, footer | CC-BY, etc. |
@@ -169,13 +169,13 @@ When extracting parameters, use these data types based on the parameter's nature
 - Not all schema fields will be in every paper
 - Focus on required fields first
 - Mark uncertain extractions for review
-- If there are multiple creators but only one email address can be found, use that email for all creators or a placeholder.
+- `email` fields hold a real address or are absent: never a placeholder, never one person's address for another.
 
 ## Required Fields by Section (platform schema, "relaxed")
 
 ### generalInformation
 - name, identifier, creationDate, rights, reference (the paper's citation) - required by the schema
-- author[0] and creator[0] each with an `email` (the platform checks the first entry)
+- creator[0] with an `email` (required); author[0] with an `email` if known (missing = warning, not an error)
 - **description** and **objective** - not required, but expected
 - languageWrittenIn - needed by the FSKX packaging step (`Python 3.12`, `R 4.4`)
 

@@ -196,7 +196,8 @@ def test_preflight_errors_python(tmp_path, model, needle):
     (lambda m: m["modelMath"]["parameter"][0].__setitem__("id", "bad id"), "valid Python variable"),
     (lambda m: m["modelMath"]["parameter"][0].__setitem__("classification", "PARAM"), "classification"),
     (lambda m: m["generalInformation"].pop("rights"), "schema"),
-    (lambda m: m["generalInformation"].__setitem__("author", [{"givenName": "A", "familyName": "B"}]), "email"),
+    (lambda m: m["generalInformation"]["creator"][0].pop("email"), "email"),
+    (lambda m: m["generalInformation"]["creator"][0].__setitem__("email", "Not stated in the publication"), "email"),
 ])
 def test_preflight_metadata_errors(tmp_path, mutate, needle):
     d = py_dir(tmp_path)
@@ -407,6 +408,8 @@ def test_validate_metadata_both_call_forms():
     (lambda m: m["modelMath"]["parameter"][-1].__setitem__("classification", "INPUT"), "no OUTPUT"),
     (lambda m: m["modelMath"]["parameter"].append(param("s", "INPUT", "STRING", "unquoted")), "double-escaped"),
     (lambda m: m["generalInformation"]["creator"][0].pop("email"), "e-mail"),
+    (lambda m: m["generalInformation"]["creator"][0].__setitem__("email", "Not stated in the publication"), "email"),
+    (lambda m: m["generalInformation"]["author"][0].__setitem__("email", "Not stated in the publication"), "email"),
 ])
 def test_validate_metadata_rejects(tmp_path, mutate, needle):
     m = json.loads((SPE / "references" / "example-metadata-full.json").read_text(encoding="utf-8"))
@@ -415,6 +418,30 @@ def test_validate_metadata_rejects(tmp_path, mutate, needle):
     f.write_text(json.dumps(m))
     rc, txt = vm(f)
     assert rc == 1 and needle in txt, txt
+
+
+def test_validate_metadata_author_without_email_is_valid_with_a_warning(tmp_path):
+    m = json.loads((SPE / "references" / "example-metadata-full.json").read_text(encoding="utf-8"))
+    del m["generalInformation"]["author"][0]["email"]
+    f = tmp_path / "m.json"
+    f.write_text(json.dumps(m))
+    rc, txt = vm(f)
+    assert rc == 0 and "author[0] has no e-mail" in txt, txt
+
+
+@pytest.mark.parametrize("placeholder", ["Not stated in the publication", "", None])
+def test_preflight_removes_a_placeholder_author_email_and_warns(tmp_path, placeholder):
+    d = py_dir(tmp_path)
+    meta = json.loads((d / "metaData.json").read_text(encoding="utf-8"))
+    author = {"givenName": "A", "familyName": "B"}
+    if placeholder is not None:
+        author["email"] = placeholder
+    meta["generalInformation"]["author"] = [author]
+    write(d, "metaData.json", json.dumps(meta))
+    rc, txt = run("preflight.py", "--local_dir", d)
+    assert rc == 0 and "author[0] has no e-mail" in txt, txt
+    written = json.loads((d / "metaData.json").read_text(encoding="utf-8"))
+    assert "email" not in written["generalInformation"]["author"][0]
 
 
 def test_strict_flags_unknown_keys(tmp_path):

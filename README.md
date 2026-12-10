@@ -49,7 +49,9 @@ Give Claude the paper (PDF) and, if you have it, the model code:
 > Create an FSKX file from this paper: `paper.pdf` (code: `model.R`).
 
 Without code Claude implements the model from the paper's equations. **With existing code Claude changes as little as possible** (parameters out, `__main__`/CLI out, plotting into the visualization script) and proves with `compare_original.py` that the archive computes exactly what your code computed ([`references/existing-code.md`](fskx-creation/references/existing-code.md)). Claude asks you which model /
-figure to use when the paper is ambiguous, and for the creator's name and e-mail for the metadata.
+figure to use when the paper is ambiguous. The creator in the metadata is you: Claude uses the e-mail address of
+your account if it can see it (and names it in the report) and asks otherwise. An author address that the paper
+does not state is left out; the platform then reports a warning.
 It finishes with a report: what was built, the **number check** against the paper, deviations,
 and what could not be verified.
 
