@@ -1,5 +1,9 @@
 # Changes
 
+## 2026-12-10 - license
+
+Eclipse Public License 2.0 (`LICENSE`); `tools/build_dist.py` adds it to every skill folder of the packages.
+
 ## 2026-12-10 - e-mail addresses: author optional, creator is the user
 
 A paper often states no e-mail address. The skill wrote `"Not stated in the publication"` into `email`; its own
