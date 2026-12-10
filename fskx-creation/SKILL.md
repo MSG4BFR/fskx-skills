@@ -231,8 +231,8 @@ metadata must say the same as the code:
 - `generalInformation.languageWrittenIn` starts with `Python`, `R` or `Octave` (e.g. `Python 3.12`, `R 4.4`);
 - `modelEquation` contains the equation(s) as printed in the paper with their numbers.
 - **E-mail addresses** (the extraction skill, Step 4, has the rule): the **creator** is the user you build the
-  file for - use the address they gave or your environment states (else `git config user.email`, not a `noreply`
-  one), and **ASK** if you have none. The **first author**'s `email` only if the paper or the user gives it;
+  file for - use the address they gave or your environment states, otherwise **ASK**; never take one from
+  elsewhere (git configuration, files on the computer). The **first author**'s `email` only if the paper or the user gives it;
   otherwise leave the property out (the platform shows a warning). Never a placeholder or a guessed address.
 
 Validate (works with one or two arguments; checks the schema the platform enforces plus FSKX rules):

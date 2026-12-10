@@ -6,7 +6,7 @@ A paper often states no e-mail address. The skill wrote `"Not stated in the publ
 validator did not check formats and passed it, the platform answered INVALID.
 - The first **author** no longer needs an `email` (relaxed schema, same change as on the platform). Unknown = the
   property is left out; the validators warn. `preflight` removes an author "address" without `@`.
-- The **creator** is the user: their address from the conversation, the environment or `git config`, else Claude asks.
+- The **creator** is the user: their address from the conversation or the environment, else Claude asks.
   It stays required.
 - `validate_metadata.py` and `preflight` check formats like the platform does.
 
