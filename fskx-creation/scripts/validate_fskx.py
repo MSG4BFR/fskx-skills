@@ -218,6 +218,8 @@ def validate(path, schema_path=None):
             warnings.extend("V14: " + w for w in rep.warnings)
         else:
             add("V14", True, "metaData.json validates against the schema the platform enforces")
+        if preflight.author_email_warning(meta):
+            warnings.append("V14: " + preflight.author_email_warning(meta))
 
     # V10 / V11 / V16(syntax) ----------------------------------------------
     if model_script and model_script in names and meta:

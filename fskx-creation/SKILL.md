@@ -230,6 +230,10 @@ metadata must say the same as the code:
 - INPUT/CONSTANT of dataType `STRING`/`FILE` have double-escaped values: `"value": "\"table1.csv\""`;
 - `generalInformation.languageWrittenIn` starts with `Python`, `R` or `Octave` (e.g. `Python 3.12`, `R 4.4`);
 - `modelEquation` contains the equation(s) as printed in the paper with their numbers.
+- **E-mail addresses** (the extraction skill, Step 4, has the rule): the **creator** is the user you build the
+  file for - use the address they gave or your environment states, otherwise **ASK**; never take one from
+  elsewhere (git configuration, files on the computer). The **first author**'s `email` only if the paper or the user gives it;
+  otherwise leave the property out (the platform shows a warning). Never a placeholder or a guessed address.
 
 Validate (works with one or two arguments; checks the schema the platform enforces plus FSKX rules):
 
@@ -310,7 +314,7 @@ display), say so in the report.
 
 Then, short and factual: the archive path; mode and language (Mode A: the list of edits you made to the user's code and the `compare_original.py` result); which model/figure of the paper; the INPUT
 set and why other values are CONSTANT; the figure inventory (which paper figures are reproduced, which only partly or not at all, and why; which one is the main figure and why); the number check (paper value vs. yours); every deviation,
-assumption and unresolved item (units not in FSKXO, ambiguous figure, rounded coefficients,
+assumption and unresolved item (the creator e-mail used and where it came from, a missing first-author e-mail, units not in FSKXO, ambiguous figure, rounded coefficients,
 extrapolation limits); the validation and run results; what was *not* verified. Do not claim
 more than was checked.
 
@@ -332,6 +336,7 @@ more than was checked.
 - [ ] **Figure inventory** made; every reproducible figure (and panel) is drawn, each saved as `figNN_*.png` with `fig.savefig`; main figure last and open; partly/not reproducible ones named in the report; no invented data
 - [ ] Figures that depend on INPUTs show them (box outside the axes) and mark the user's point
 - [ ] `metaData.json` validated (Step 3), `languageWrittenIn` matches `packages.json`
+- [ ] Creator = the user, with their e-mail (asked if unknown) and the source named in the report; no placeholder in any `email`; missing first-author e-mail reported
 - [ ] `packages.json` lists every non-standard import
 - [ ] `README.txt` written for this model (not the boilerplate)
 - [ ] `validate_fskx.py` all PASS; `run_fskx.py` RESULT OK (default + second scenario); every image viewed

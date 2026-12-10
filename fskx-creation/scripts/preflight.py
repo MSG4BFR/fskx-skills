@@ -95,9 +95,27 @@ def _list_literal(values, lang):
     return "c(%s)" % body if lang == "r" else "[%s]" % body
 
 
+def author_email_warning(meta):
+    """The platform marks a model whose first author has no e-mail with a warning (still valid)."""
+    authors = (meta.get("generalInformation") or {}).get("author") or []
+    if authors and isinstance(authors[0], dict) and "email" not in authors[0]:
+        return ("generalInformation.author[0] has no e-mail address: the platform shows a warning. Add it only "
+                "if the paper or the user gives one")
+    return None
+
+
 def normalise_metadata(meta, lang, rep):
     """Fix mechanical problems in place. Returns True if anything changed."""
     changed = False
+    # an author e-mail that is no address ("Not stated in the publication", "") makes the model INVALID on the
+    # platform; an absent one only gives a warning. The creator's is left alone: it must be asked for.
+    authors = (meta.get("generalInformation") or {}).get("author") or []
+    for i, person in enumerate(authors):
+        if isinstance(person, dict) and "email" in person and "@" not in str(person["email"]):
+            rep.fixed("author[%d]: removed email %r (not an address; leave the property out if it is not known)"
+                      % (i, person.pop("email")))
+            changed = True
+
     params = meta.get("modelMath", {}).get("parameter", [])
     for p in params:
         pid = p.get("id", "?")
@@ -373,7 +391,9 @@ def check_schema(meta, schema_path, rep):
         return
     schema = json.loads(path.read_text(encoding="utf-8"))
     cls = jsonschema.validators.validator_for(schema)
-    errs = sorted(cls(schema).iter_errors(meta), key=lambda e: list(map(str, e.absolute_path)))
+    # check formats like the platform does: without a checker "email": "Not stated" would pass
+    validator = cls(schema, format_checker=jsonschema.FormatChecker())
+    errs = sorted(validator.iter_errors(meta), key=lambda e: list(map(str, e.absolute_path)))
     for e in errs[:25]:
         where = "$" + "".join("[%s]" % p if isinstance(p, int) else ".%s" % p for p in e.absolute_path)
         rep.error("schema: %s: %s" % (where, e.message[:220]))
@@ -415,6 +435,9 @@ def run_preflight(local_dir, fix=True, schema_path=None):
 
     # --- parameters -------------------------------------------------------
     changed = normalise_metadata(meta, lang, rep)
+    warning = author_email_warning(meta)
+    if warning:
+        rep.warn(warning)
     params = meta["modelMath"].get("parameter", [])
     if not params:
         rep.error("modelMath.parameter is empty")

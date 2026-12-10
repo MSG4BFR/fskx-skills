@@ -100,18 +100,6 @@
                                 }
                             }
                         },
-                        "allOf": [
-                            {
-                                "description": "Only the first (main) author needs an e-mail address; co-authors may have none (papers often give only the corresponding author's).",
-                                "prefixItems": [
-                                    {
-                                        "required": [
-                                            "email"
-                                        ]
-                                    }
-                                ]
-                            }
-                        ],
                         "title": "Author list"
                     },
                     "creator": {

@@ -23,7 +23,8 @@ Needs: `pip install jsonschema`. Paths: `<this-skill>` = the folder containing t
 | parameter `id` | unique, a valid variable name (letters, digits, `_`), identical to the variable in the code | `"mu max"` |
 | dates (`creationDate`, ...) | array `[2025, 11, 10]`; `modificationDate` an array of such arrays | `"2025-11-10"` |
 | OUTPUT | **at least one** OUTPUT parameter (platform refuses models without) | none |
-| first `author`, first `creator` | has `email` (ask the user for the creator's data; a placeholder is flagged in your report) | no email |
+| first `creator` | has `email`: the address of the person you build this for (Step 4) | missing, or a placeholder |
+| first `author` | has `email` if the paper or the user gives one; otherwise **no `email` property** | `"email": "Not stated in the publication"`, `"email": ""`, a guessed address |
 | `languageWrittenIn` | starts with `Python`, `R` or `Octave`: `"Python 3.12"`, `"R 4.4"` | missing |
 | root | `"modelType": "genericModel"` | - |
 | quality measures | key names `sse mse rmse rsquared aic bic` | `r2` |
@@ -60,7 +61,9 @@ Classification of parameters (when called from `fskx-creation`, use the list you
 
 ### Step 4: Missing information
 - Optional fields: leave them out. Never invent authors, emails, DOIs, licences, dates or values.
-- Required fields the paper does not provide: write a clearly marked placeholder (`"Not stated in the publication"`), and list it in your answer so the user can fix it. The creator's name/email: **ask the user**.
+- Required fields the paper does not provide: write a clearly marked placeholder (`"Not stated in the publication"`), and list it in your answer so the user can fix it. **Never in an `email` field**: a text that is no address makes the whole model INVALID on the platform.
+- **Author e-mail**: look at the first page, its footnotes and the correspondence line. Copy only an address that is printed there for that person (or that the user gives you). For the first author none found = omit `email` and say so in your answer (the platform then shows a warning, the model stays valid). Do not construct an address from a name and an institute.
+- **Creator** = the person you are building this for (they are responsible for the FSKX file), not a paper author. Take their e-mail, in this order: (1) an address they gave in this conversation; (2) the user's e-mail if your environment states it; (3) otherwise **ask**. Do not take an address from anywhere else (git configuration, files on the computer, code headers, earlier models). The same for the name: ask if you do not know it. In your answer, name the address you used and where it came from, so the user can change it before sharing the file. If there is nobody to ask, leave `email` out and say clearly that the platform will reject the model until it is added.
 - Uncertain readings (a blurred table value, an ambiguous column): choose the most likely, mention it in the parameter `description` and in your answer.
 - Several models in one paper: one `metaData.json` per model, or - if the user wants one file - separate parameters with descriptive ids; ask.
 
@@ -88,7 +91,7 @@ and the validation result.
 - [ ] ≥ 1 OUTPUT parameter; ids identical to the variables in the model code
 - [ ] Equations transcribed with their equation numbers; values checked against the page image
 - [ ] `description` and `objective` written; `reference` filled from the paper itself
-- [ ] Author/creator emails present (placeholders reported); dates as arrays
+- [ ] Creator e-mail is the user's (source named in the answer); first-author e-mail from the paper or the user, otherwise omitted and reported; no placeholder in any `email`; dates as arrays
 - [ ] Nothing invented; uncertain items reported
 
 ## Key resources

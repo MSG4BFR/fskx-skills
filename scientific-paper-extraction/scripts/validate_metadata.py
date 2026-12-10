@@ -18,7 +18,7 @@ Two kinds of checks
        - STRING / FILE values are double-escaped:  "\\"Listeria\\""
        - parameter ids are unique and valid variable names
        - at least one OUTPUT parameter (the platform refuses models without)
-       - the first author and the first creator have an e-mail address
+       - the first creator has an e-mail address (error); the first author should have one (warning)
        - languageWrittenIn starts with Python / R / Octave
        - warnings: missing description / objective / units / equations, unknown keys, ...
 
@@ -43,6 +43,8 @@ except ImportError:
     sys.exit(1)
 
 MAX_MSG_LEN = 200
+NO_AUTHOR_EMAIL = ("generalInformation.author[0] has no e-mail address (the platform shows a warning): "
+                   "add it if the paper or the user gives one, never a placeholder")
 HERE = Path(__file__).resolve().parent
 DEFAULT_SCHEMA = HERE.parent / "references" / "genericModelMetadataSchema_104_relaxed.json"
 ROOT_EXTRA_KEYS = {"modelType"}  # conventional root key (99 % of platform models); not in the schema
@@ -94,7 +96,8 @@ def validate_schema(schema, document):
         cls.check_schema(schema)
     except SchemaError as exc:
         print(f"⚠️  Warning: the schema itself may not be valid: {exc.message}\n")
-    errors = list(cls(schema).iter_errors(document))
+    # check formats like the platform does: without a checker "email": "Not stated" would pass
+    errors = list(cls(schema, format_checker=jsonschema.FormatChecker()).iter_errors(document))
     errors.sort(key=jsonschema.exceptions.relevance)
     return errors
 
@@ -157,11 +160,15 @@ def fskx_checks(doc):
 
     for role in ("author", "creator"):
         people = gi.get(role) or []
-        if people and not (isinstance(people[0], dict) and people[0].get("email")):
-            errors.append(f"generalInformation.{role}[0] needs an e-mail address "
-                          "(the platform validates the first entry; use a placeholder if the paper has none)")
         if not people:
             warnings.append(f"generalInformation.{role} is empty")
+            continue
+        first = people[0] if isinstance(people[0], dict) else {}
+        if role == "creator" and not first.get("email"):
+            errors.append("generalInformation.creator[0] needs an e-mail address: use the address of the "
+                          "person the file is built for (ask them if you do not know it)")
+        elif role == "author" and "email" not in first:
+            warnings.append(NO_AUTHOR_EMAIL)
 
     if not gi.get("description"):
         warnings.append("generalInformation.description is empty (what the model does)")
